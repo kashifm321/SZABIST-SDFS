@@ -70,7 +70,7 @@ export default function RegisterForm({ targetRole }: { targetRole: string }) {
       )}
 
       {/* Split Name Fields */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-1">
           <label htmlFor="firstName" className="block text-[13px] font-semibold text-gray-700">
             First Name
@@ -128,7 +128,7 @@ export default function RegisterForm({ targetRole }: { targetRole: string }) {
           />
           <button
             type="button"
-            tabIndex={-1}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#071a4a] transition-colors"
           >
@@ -151,7 +151,7 @@ export default function RegisterForm({ targetRole }: { targetRole: string }) {
           />
           <button
             type="button"
-            tabIndex={-1}
+            aria-label={showConfirmPassword ? 'Hide confirmation' : 'Show confirmation'}
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#071a4a] transition-colors"
           >

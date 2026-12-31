@@ -1,5 +1,7 @@
 'use client';
 
+import { usePagination } from '@/components/ui/usePagination';
+import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
 import { useDashboard } from '@/components/layout/DashboardContext';
 import { getAssignedAssessments, createAssessment, deleteAssessment, editAssessment } from '@/app/actions/assessment';
@@ -114,15 +116,17 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
 
   const editingItem = editingId ? items.find(i => i.id === editingId) : null;
 
+  const itemsPage = usePagination(items, selectedModuleId, 6);
+
   if (!selectedModuleId) {
-    return <div className="p-8 text-center text-gray-500 font-bold uppercase tracking-widest text-xs">Please select a course.</div>;
+    return <CoursePrompt role="teacher">Please select a course.</CoursePrompt>;
   }
 
   return (
     <div className="p-8 animate-in fade-in duration-500 space-y-10">
       
       {/* Header Area */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-[#071a4a] p-10 rounded-[40px] shadow-2xl shadow-blue-900/20 relative overflow-hidden group">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-[#292a2e] p-5 rounded-2xl shadow-2xl shadow-stone-900/10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-blue-400/20 transition-all duration-700"></div>
         <div className="relative z-10 flex items-center gap-5">
            <div className="w-16 h-16 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl flex items-center justify-center shadow-lg">
@@ -135,7 +139,7 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
         </div>
         <button 
           onClick={() => { setEditingId(null); setShowModal(true); }}
-          className="relative z-10 group flex items-center gap-3 bg-white text-[#071a4a] px-8 py-4 rounded-2xl font-black text-sm shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all"
+          className="relative z-10 group flex items-center gap-3 bg-white text-[#292a2e] px-8 py-4 rounded-2xl font-black text-sm shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all"
         >
           <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
           Assign New {title}
@@ -145,19 +149,19 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
       {/* Modern List View */}
       <div className="grid gap-6">
         {loading ? (
-          <div className="py-20 flex justify-center"><Loader2 className="w-10 h-10 animate-spin text-blue-900" /></div>
+          <div className="py-10 flex justify-center"><Loader2 className="w-10 h-10 animate-spin text-blue-900" /></div>
         ) : items.length === 0 ? (
-          <div className="py-32 text-center text-gray-300 font-black uppercase tracking-widest text-sm bg-gray-50 rounded-[40px] border-4 border-dashed border-gray-100">
+          <div className="py-32 text-center text-gray-300 font-black uppercase tracking-widest text-sm bg-gray-50 rounded-2xl border-4 border-dashed border-gray-100">
             No {title}s assigned yet.
           </div>
         ) : (
-          items.map((item) => (
-            <div key={item.id} className="group flex flex-col md:flex-row md:items-center gap-8 bg-white p-8 rounded-[40px] border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-500">
+          itemsPage.items.map((item) => (
+            <div key={item.id} className="group flex flex-col md:flex-row md:items-center gap-8 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-500">
               
               <div className="flex-1 space-y-4">
                 <div className="flex items-center gap-3">
                   <span className="w-3 h-3 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50"></span>
-                  <h3 className="text-xl font-black text-[#071a4a] tracking-tight">{item.title}</h3>
+                  <h3 className="text-xl font-black text-[#292a2e] tracking-tight">{item.title}</h3>
                 </div>
                 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
@@ -183,7 +187,7 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
               <div className="flex items-center gap-3 pr-2">
                 <button 
                   onClick={() => setViewFileUrl(item.fileUrl)}
-                  className="flex items-center gap-2 bg-[#071a4a]/5 text-[#071a4a] px-6 py-3 rounded-2xl font-black text-xs hover:bg-[#071a4a] hover:text-white transition-all shadow-sm"
+                  className="flex items-center gap-2 bg-[#292a2e]/5 text-[#292a2e] px-6 py-3 rounded-2xl font-black text-xs hover:bg-[#292a2e] hover:text-white transition-all shadow-sm"
                 >
                   <ChevronRight className="w-4 h-4" /> View
                 </button>
@@ -205,6 +209,7 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
           ))
         )}
       </div>
+      {itemsPage.controls}
 
       {/* Add / Edit Modal */}
       {showModal && (
@@ -212,122 +217,129 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
           <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col animate-in zoom-in-95 duration-300">
             
             {/* Modal Header */}
-            <div className="px-10 py-6 border-b border-gray-100 flex items-center justify-between bg-white relative">
-              <button 
-                onClick={() => { setShowModal(false); setEditingId(null); }}
-                className="text-gray-400 hover:text-gray-600 transition-colors p-1"
-              >
-                <X className="w-6 h-6" />
-              </button>
-              
-              <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-800 border border-gray-100 shadow-sm">
-                   <Plus className="w-5 h-5 text-[#071a4a]" />
+            <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-white backdrop-blur-md sticky top-0 z-20">
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={() => { setShowModal(false); setEditingId(null); }}
+                  className="text-gray-400 hover:text-[#292a2e] transition-all p-1 hover:rotate-90"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#292a2e]/5 flex items-center justify-center text-[#292a2e]">
+                     <FileText className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-[14px] font-black text-[#292a2e] tracking-tight uppercase italic underline decoration-blue-500/20 underline-offset-4">
+                    {editingId ? `Update ${title} Details` : `Add ${title} Details`}
+                  </h3>
                 </div>
-                <h3 className="text-[15px] font-black text-gray-800 tracking-tight flex items-center gap-2 uppercase">
-                  {editingId ? `Update Assigned ${title}` : `Assign New ${title}`}
-                </h3>
               </div>
 
               <button 
                 form="assign-form" 
                 type="submit" 
                 disabled={submitting}
-                className="bg-[#071a4a] text-white px-8 py-3 rounded-2xl text-[13px] font-black shadow-xl shadow-[#071a4a]/20 hover:bg-[#051133] hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale"
+                className="bg-[#292a2e] text-white px-6 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest shadow-lg shadow-[#292a2e]/30 hover:bg-[#051133] hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale flex items-center gap-2"
               >
-                {submitting ? (
-                  <div className="flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Assigning...</span>
-                  </div>
-                ) : (editingId ? 'Update' : 'Assign')}
+                {submitting && <Loader2 className="w-3 h-3 animate-spin" />}
+                {editingId ? 'Update' : 'Submit'}
               </button>
             </div>
 
-            <div className="p-10 bg-white overflow-y-auto max-h-[85vh] custom-scrollbar">
+            <div className="p-6 bg-[#f4f6f9] space-y-4">
               {errorMsg && (
-                <div className="mb-8 p-4 text-xs bg-red-50 text-red-700 border border-red-100 rounded-2xl font-bold flex items-center gap-3 animate-in shake duration-500">
-                  <AlertCircle className="w-5 h-5 flex-shrink-0" /> {errorMsg}
+                <div className="p-3 text-[10px] bg-red-50 text-red-700 border border-red-100 rounded-xl font-black uppercase tracking-widest flex items-center gap-3 animate-in shake">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" /> {errorMsg}
                 </div>
               )}
 
-              <form id="assign-form" onSubmit={handleSubmit} className="space-y-10">
+              <form id="assign-form" onSubmit={handleSubmit} className="space-y-4">
                 
-                <div className="space-y-8">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Task Title</label>
-                      <input 
-                        name="title"
+                {/* Upper Section: Basic Controls */}
+                <div className="bg-white/60 p-5 rounded-2xl border border-gray-100 shadow-sm">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    {/* Module No Selector */}
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-gray-500 block uppercase tracking-wide leading-none">{title} No</label>
+                      <select 
+                        name="sequenceNo"
                         required
-                        placeholder="e.g. Weekly Assignment 1"
-                        defaultValue={editingItem?.title || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                      />
+                        defaultValue={editingItem?.sequenceNo || ''}
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-[12px] font-bold text-gray-800 outline-none focus:border-[#292a2e] transition-all appearance-none"
+                      >
+                        <option value="">Select No</option>
+                        {[1,2,3,4,5,6,7,8,9,10].map(n => (
+                          <option key={n} value={n}>{n}</option>
+                        ))}
+                      </select>
                     </div>
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Total Marks</label>
+
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-gray-500 block uppercase tracking-wide leading-none">Total Marks</label>
                       <input 
                         name="marks"
                         type="number"
-                        step="0.01"
                         required
-                        placeholder="10.00"
+                        placeholder="35"
                         defaultValue={editingItem?.marks || '10'}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm text-center"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-[12px] font-black text-[#292a2e] text-center outline-none focus:border-[#292a2e] transition-all"
                       />
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Start Date</label>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-gray-500 block uppercase tracking-wide leading-none">Start Date</label>
                       <input 
                         name="startDate"
                         type="date"
                         required
                         defaultValue={editingItem?.startDate || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-[11px] font-bold text-gray-800 outline-none focus:border-[#292a2e]"
                       />
                     </div>
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">End Date</label>
+
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-gray-500 block uppercase tracking-wide leading-none">End Date</label>
                       <input 
                         name="endDate"
                         type="date"
                         required
                         defaultValue={editingItem?.endDate || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-[11px] font-bold text-gray-800 outline-none focus:border-[#292a2e]"
                       />
                     </div>
-                    <div className="space-y-3 col-span-2 md:col-span-1">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Submission Time</label>
+
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-black text-gray-500 block uppercase tracking-wide leading-none">Time</label>
                       <input 
                         name="time"
                         type="time"
                         required
                         defaultValue={editingItem?.time || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
+                        className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-[11px] font-bold text-gray-800 outline-none focus:border-[#292a2e]"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-4 border-t border-gray-50">
-                   <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[3px]">Submission Document</label>
+                {/* Lower Section: Upload Area */}
+                <div className="bg-white/60 p-5 rounded-2xl border border-gray-100 shadow-sm">
                    <input id="assign-file-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => setPendingFile(e.target.files?.[0] || null)} />
-                   <button type="button" onClick={() => document.getElementById('assign-file-upload')?.click()} className="w-full py-10 border-2 border-dashed border-gray-100 rounded-[32px] bg-gray-50/50 hover:bg-white hover:border-blue-300 hover:shadow-xl transition-all flex flex-col items-center justify-center gap-4 group">
-                      <div className={`w-16 h-16 rounded-[24px] shadow-lg flex items-center justify-center transition-all group-hover:scale-110 ${pendingFile ? 'bg-green-500 text-white' : 'bg-white text-[#071a4a]'}`}>
-                        {pendingFile ? <CheckCircle2 className="w-8 h-8" /> : <Upload className="w-8 h-8" />}
+                   <button 
+                     type="button" 
+                     onClick={() => document.getElementById('assign-file-upload')?.click()} 
+                     className="w-full py-10 border-2 border-dashed border-gray-200 rounded-xl bg-transparent hover:bg-white hover:border-[#292a2e] hover:shadow-lg transition-all flex items-center justify-center gap-3 group"
+                   >
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${pendingFile ? 'bg-green-500 text-white' : 'text-[#292a2e]'}`}>
+                        {pendingFile ? <CheckCircle2 className="w-5 h-5" /> : <Upload className="w-5 h-5" />}
                       </div>
-                      <div className="text-center">
-                        <p className={`text-sm font-black tracking-tight ${pendingFile ? 'text-green-600' : 'text-gray-700'}`}>
-                          {pendingFile ? pendingFile.name : `Drop or Upload ${title} Question Paper`}
-                        </p>
-                        {!pendingFile && <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">PDF Only • Maximum 15MB</p>}
-                      </div>
+                      <p className={`text-[13px] font-black tracking-tight uppercase italic leading-none ${pendingFile ? 'text-green-600' : 'text-gray-500'}`}>
+                        {pendingFile ? pendingFile.name : `Upload ${title} File`}
+                      </p>
                    </button>
                 </div>
+
+                {/* Hidden input for title matching the sequence */}
+                <input type="hidden" name="title" value={`${title} ${editingItem?.sequenceNo || '1'}`} />
 
               </form>
             </div>
@@ -338,9 +350,9 @@ export default function AssignManagerClient({ title, type }: AssignManagerProps)
       {/* Modern Popover Delete Confirmation */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-[#071a4a]/60 backdrop-blur-md animate-in fade-in" onClick={() => setDeleteConfirmId(null)}></div>
-          <div className="relative bg-white w-full max-w-sm rounded-[40px] p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-gray-100 animate-in zoom-in-95 duration-200 flex flex-col items-center text-center">
-             <div className="w-24 h-24 bg-red-50 text-red-500 rounded-[32px] flex items-center justify-center mb-8 shadow-xl shadow-red-100/30">
+          <div className="absolute inset-0 bg-[#292a2e]/60 backdrop-blur-md animate-in fade-in" onClick={() => setDeleteConfirmId(null)}></div>
+          <div className="relative bg-white w-full max-w-sm rounded-2xl p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-gray-100 animate-in zoom-in-95 duration-200 flex flex-col items-center text-center">
+             <div className="w-24 h-24 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-8 shadow-xl shadow-red-100/30">
                 <AlertCircle className="w-12 h-12" />
              </div>
              <h3 className="text-2xl font-black text-gray-900 mb-2">Delete {title}?</h3>

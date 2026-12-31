@@ -3,149 +3,166 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
+  schemas  = ["sdfs"]
+  url      = env("SUPABASE_DATABASE_URL")
 }
 
 enum Role {
   ADMIN
   TEACHER
   STUDENT
+
+  @@schema("sdfs")
 }
 
 model User {
-  id                  Int       @id @default(autoincrement())
-  email               String    @unique
-  password            String
-  name                String
-  role                Role      @default(STUDENT)
-  registrationNumber  String?   @unique
-  mustChangePassword  Boolean   @default(false)
-  
+  id                 Int     @id @default(autoincrement())
+  email              String  @unique
+  password           String
+  name               String
+  role               Role    @default(STUDENT)
+  registrationNumber String? @unique
+  mustChangePassword Boolean @default(false)
+
   // Relations
   activityFolders ActivityFolder[]
-  modules         Module[]         @relation("TeacherModules")
+  modules         Module[]            @relation("TeacherModules")
   enrollments     StudentEnrollment[]
   submissions     Submission[]
-  
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model Semester {
-  id        Int       @id @default(autoincrement())
-  name      String    // e.g., "Fall 2024"
-  
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id   Int    @id @default(autoincrement())
+  name String // e.g., "Fall 2024"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model Module {
-  id                Int      @id @default(autoincrement())
-  name              String
-  description       String?
-  
-  semesterLevel     Int      @default(1)
-  department        String   @default("BSCS")
-  section           String   @default("A")
-  academicYear      Int      @default(2026)
-  academicSemester  String   @default("Fall")
-  
-  courseId          Int?
-  course            Course?  @relation(fields: [courseId], references: [id])
-  
-  teacherId         Int?
-  teacher           User?    @relation("TeacherModules", fields: [teacherId], references: [id])
-  
-  enrolledStudents  StudentEnrollment[]
-  
-  outlineName       String?
-  outlineUrl        String?
-  
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+
+  semesterLevel    Int    @default(1)
+  department       String @default("BSCS")
+  section          String @default("A")
+  academicYear     Int    @default(2026)
+  academicSemester String @default("Fall")
+
+  courseId Int?
+  course   Course? @relation(fields: [courseId], references: [id])
+
+  teacherId Int?
+  teacher   User? @relation("TeacherModules", fields: [teacherId], references: [id])
+
+  enrolledStudents StudentEnrollment[]
+
+  outlineName String?
+  outlineUrl  String?
+
   registeredStudentsName String?
   registeredStudentsUrl  String?
-  
-  lectureProgressName    String?
-  lectureProgressUrl     String?
-  
-  recapSheetName         String?
-  recapSheetUrl          String?
-  
-  fcarName               String?
-  fcarUrl                String?
-  
-  materials         Material[]
-  assessments       Assessment[]
-  announcements     Announcement[]
-  
-  
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+
+  lectureProgressName String?
+  lectureProgressUrl  String?
+
+  recapSheetName String?
+  recapSheetUrl  String?
+
+  fcarName String?
+  fcarUrl  String?
+
+  materials     Material[]
+  assessments   Assessment[]
+  announcements Announcement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 // Explicit Join Table for many-to-many (User to Module)
 model StudentEnrollment {
-  id         Int      @id @default(autoincrement())
-  studentId  Int
-  moduleId   Int
-  
-  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  module     Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  
+  id        Int @id @default(autoincrement())
+  studentId Int
+  moduleId  Int
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  module  Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
   enrolledAt DateTime @default(now())
 
   @@unique([studentId, moduleId])
+  @@schema("sdfs")
 }
 
 model Material {
-  id          Int      @id @default(autoincrement())
-  title       String
-  fileUrl     String
-  
-  moduleId    Int
-  module      Module   @relation(fields: [moduleId], references: [id])
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id      Int    @id @default(autoincrement())
+  title   String
+  fileUrl String
+
+  moduleId Int
+  module   Module @relation(fields: [moduleId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model ActivityFolder {
-  id          Int      @id @default(autoincrement())
+  id          Int     @id @default(autoincrement())
   title       String
   description String?
-  
-  studentId   Int
-  student     User     @relation(fields: [studentId], references: [id])
-  
-  docs        FolderDoc[]
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  studentId Int
+  student   User @relation(fields: [studentId], references: [id])
+
+  docs FolderDoc[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model FolderDoc {
-  id               Int            @id @default(autoincrement())
-  name             String
-  fileUrlOrLink    String
+  id            Int    @id @default(autoincrement())
+  name          String
+  fileUrlOrLink String
 
   activityFolderId Int
   activityFolder   ActivityFolder @relation(fields: [activityFolderId], references: [id])
-  
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model Course {
-  id            Int      @id @default(autoincrement())
-  code          String   @unique
-  name          String
-  prerequisite  String?
-  creditHours   Int
-  
-  modules       Module[]
-  
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           Int     @id @default(autoincrement())
+  code         String  @unique
+  name         String
+  prerequisite String?
+  creditHours  Int
+
+  modules Module[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 enum AssessmentType {
@@ -153,65 +170,72 @@ enum AssessmentType {
   QUIZ
   MID_TERM
   FINAL_TERM
+
+  @@schema("sdfs")
 }
 
 model Assessment {
-  id        Int            @id @default(autoincrement())
-  type      AssessmentType
-  sequenceNo Int?          // Used for Assignment 1-4, Quiz 1-4. Null for Mid/Final.
-  marks     Float
-  startDate String
-  endDate   String
-  time      String
-  fileUrl   String
-  fileName  String
+  id         Int            @id @default(autoincrement())
+  type       AssessmentType
+  sequenceNo Int? // Used for Assignment 1-4, Quiz 1-4. Null for Mid/Final.
+  marks      Float
+  startDate  String
+  endDate    String
+  time       String
+  fileUrl    String
+  fileName   String
 
-  solutionFileName       String?
-  solutionShowToStudent  Boolean @default(false)
-  
-  bestFileName           String?
-  avgFileName            String?
-  worstFileName          String?
+  solutionFileName      String?
+  solutionShowToStudent Boolean @default(false)
 
-  title                  String?
-  isAssigned             Boolean @default(false)
+  bestFileName  String?
+  avgFileName   String?
+  worstFileName String?
 
-  moduleId  Int
-  module    Module         @relation(fields: [moduleId], references: [id])
+  title      String?
+  isAssigned Boolean @default(false)
+
+  moduleId    Int
+  module      Module       @relation(fields: [moduleId], references: [id])
   submissions Submission[]
 
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model Announcement {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String   @db.Text
-  
-  moduleId  Int
-  module    Module   @relation(fields: [moduleId], references: [id])
-  
+  id      Int    @id @default(autoincrement())
+  title   String
+  content String @db.Text
+
+  moduleId Int
+  module   Module @relation(fields: [moduleId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@schema("sdfs")
 }
 
 model Submission {
-  id            Int      @id @default(autoincrement())
-  studentId     Int
-  student       User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  
-  assessmentId  Int
-  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
-  
-  fileName      String?
-  fileUrl       String?
-  
-  marksObtained Float?    // For teacher to grade
-  feedback      String?   @db.Text
-  
-  submittedAt   DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id        Int  @id @default(autoincrement())
+  studentId Int
+  student   User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  assessmentId Int
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  fileName String?
+  fileUrl  String?
+
+  marksObtained Float? // For teacher to grade
+  feedback      String? @db.Text
+
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@unique([studentId, assessmentId])
+  @@schema("sdfs")
 }

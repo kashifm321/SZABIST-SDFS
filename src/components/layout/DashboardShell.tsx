@@ -5,6 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { logoutUser, changePassword } from '@/app/actions/auth';
 import {
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
   LayoutDashboard,
   Users,
   BookPlus,
@@ -71,25 +74,39 @@ function DashboardShellContent({
   const dashboardContext = useDashboard();
   const headerExtra = dashboardContext?.headerExtra || null;
   const selectedModuleName = dashboardContext?.selectedModuleName || null;
-  
+
   const pathname = usePathname();
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expandedMenus, setExpandedMenus] = useState<string[]>(['Assignments']);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem('sdfs.sidebar') === 'compact');
+    } catch { /* Storage may be disabled. */ }
+  }, []);
+
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem('sdfs.sidebar', collapsed ? 'full' : 'compact');
+    } catch { /* The toggle still works without storage. */ }
+  }
+  const [expandedMenus, setExpandedMenus] = useState<string[]>(['Assignments', 'Quizzes']);
 
   // Modals
   const [showProfileModal, setShowProfileModal] = useState(false);
-  
+
   useEffect(() => {
-    if (pathname.includes('/teacher/assignments') && !expandedMenus.includes('Assignments')) {
-      setExpandedMenus(prev => [...prev, 'Assignments']);
-    }
-    if (pathname.includes('/teacher/quizzes') && !expandedMenus.includes('Quizzes')) {
-      setExpandedMenus(prev => [...prev, 'Quizzes']);
-    }
+    // Auto-expand based on current route for other items
+    const currentItems = getNavItems();
+    currentItems.forEach(item => {
+      if (item.subItems && (pathname.startsWith(item.href) || item.subItems.some(s => pathname.startsWith(s.href))) && !expandedMenus.includes(item.label)) {
+        setExpandedMenus(prev => prev.includes(item.label) ? prev : [...prev, item.label]);
+      }
+    });
   }, [pathname]);
-  
+
   // Strict Session enforcement (Log out if tab/browser is closed AND on Refresh)
   useEffect(() => {
     const performLogout = async () => {
@@ -103,14 +120,6 @@ function DashboardShellContent({
 
     if (!sessionStorage.getItem('is_logged_in')) {
       performLogout();
-    } else if (typeof performance !== 'undefined') {
-      const navEntries = performance.getEntriesByType("navigation");
-      if (navEntries.length > 0) {
-        const navEntry = navEntries[0] as PerformanceNavigationTiming;
-        if (navEntry.type === 'reload') {
-          performLogout();
-        }
-      }
     }
   }, []);
 
@@ -160,15 +169,14 @@ function DashboardShellContent({
     .slice(0, 2) || '??';
 
   const toggleMenu = (label: string) => {
+    // Prevent hiding Assignments and Quizzes as per user request
+    if (label === 'Assignments' || label === 'Quizzes') return;
+
     setExpandedMenus(prev => {
-      // If we want multiple menus expanded at once, use this:
       if (prev.includes(label)) {
         return prev.filter(i => i !== label);
       }
       return [...prev, label];
-      
-      // If we only want ONE menu expanded at a time, use this:
-      // return prev.includes(label) ? [] : [label];
     });
   };
 
@@ -190,21 +198,21 @@ function DashboardShellContent({
           { label: 'Registered Students', icon: Users, href: '/teacher/students' },
           { label: 'Lecture Progress', icon: BarChart3, href: '/teacher/progress' },
           { label: 'Add Material', icon: BookPlus, href: '/teacher/materials' },
-          { 
-            label: 'Assignments', 
-            icon: ClipboardList, 
+          {
+            label: 'Assignments',
+            icon: ClipboardList,
             href: '/teacher/assignments',
             subItems: [
-              { label: 'Assign Assignments', href: '/teacher/assignments/create' },
+              { label: 'Create assignment', href: '/teacher/assignments/create' },
               { label: 'View Submissions', href: '/teacher/assignments/submissions' }
             ]
           },
-          { 
-            label: 'Quizzes', 
-            icon: FileQuestion, 
+          {
+            label: 'Quizzes',
+            icon: FileQuestion,
             href: '/teacher/quizzes',
             subItems: [
-              { label: 'Assign Quiz', href: '/teacher/quizzes/create' },
+              { label: 'Create quiz', href: '/teacher/quizzes/create' },
               { label: 'View Submissions', href: '/teacher/quizzes/submissions' }
             ]
           },
@@ -231,84 +239,90 @@ function DashboardShellContent({
   };
 
   const navItems = getNavItems();
-  const roleLabel = role.charAt(0) + role.slice(1).toLowerCase();
+  const roleLabel = role === "TEACHER" ? "Faculty" : role.charAt(0) + role.slice(1).toLowerCase();
 
   return (
-    <div className="flex h-screen bg-gray-50 font-sans overflow-hidden">
+    <div onKeyDown={event => {
+      if (event.key === "Escape") { setSidebarOpen(false); setDropdownOpen(false); }
+    }} className="workspace flex h-dvh bg-[#f6f5f2] overflow-hidden">
       {/* Sidebar */}
       <aside
-        className={`fixed z-30 inset-y-0 left-0 w-64 bg-white border-r border-gray-200 flex flex-col transform transition-transform duration-200 ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:static lg:flex`}
+        id="dashboard-sidebar"
+        className={`fixed z-30 inset-y-0 left-0 w-56 shrink-0 bg-[#242529] text-white flex flex-col transform transition-[width,translate] duration-200 ease-in-out
+          ${collapsed ? 'lg:w-16' : ''}
+          ${sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'} lg:visible lg:translate-x-0 lg:static lg:flex`}
       >
-        <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-200">
-          <div className="relative w-10 h-10 flex-shrink-0">
+        <div className="flex items-center gap-2.5 px-3 h-16 shrink-0 border-b border-white/10 overflow-hidden">
+          <div className="grid place-items-center bg-white rounded-xl size-10 shrink-0">
             <Image
               src="/images/szabist-logo.png"
               alt="SZABIST Logo"
-              width={40}
-              height={40}
+              width={32}
+              height={32}
               className="object-contain"
             />
           </div>
-          <span className="font-extrabold text-[#071a4a] text-xl tracking-tight leading-none">SZABIST</span>
+          <div className={collapsed ? 'lg:hidden' : ''}><strong className="text-xl tracking-tight">SZABIST</strong><p className="text-xs text-amber-300">{roleLabel} portal</p></div>
+          <button type="button" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} className="ml-auto p-2 lg:hidden"><X size={19} /></button>
         </div>
 
-        <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto scrollbar-hide">
+        <nav aria-label="Main navigation" className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto custom-scrollbar">
           {navItems.map((item) => {
             const isExpanded = expandedMenus.includes(item.label);
             const isAnySubItemActive = item.subItems?.some(sub => pathname === sub.href);
-            const isParentActive = item.href === `/${role.toLowerCase()}` 
-              ? pathname === item.href 
+            const isParentActive = item.href === `/${role.toLowerCase()}`
+              ? pathname === item.href
               : pathname === item.href || pathname.startsWith(item.href + '/');
-            
+
             // Parent gets background only if it's active AND (no sub-items OR no sub-item is currently active)
             const showParentBackground = isParentActive && (!item.subItems || !isAnySubItemActive);
             const IconComponent = item.icon;
 
             return (
               <div key={item.label} className="space-y-1">
-                <div
-                  onClick={() => {
-                    if (item.href) router.push(item.href);
-                    if (item.subItems && !isExpanded) toggleMenu(item.label);
-                    if (!item.subItems) setSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left cursor-pointer
+                <div className={`w-full flex items-center justify-between gap-1 rounded-lg text-sm font-medium transition-colors text-left cursor-pointer
                     ${showParentBackground
-                      ? 'bg-[#071a4a] text-white shadow-lg shadow-blue-900/10'
-                      : isParentActive 
-                        ? 'text-[#071a4a] bg-blue-50/50' 
-                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}
+                      ? 'bg-amber-300 text-zinc-950 shadow-sm'
+                      : isParentActive
+                        ? 'text-amber-300 bg-white/10'
+                        : 'text-zinc-200 hover:bg-white/10 hover:text-white'}`}
                 >
-                  <div className="flex-1 flex items-center gap-3">
-                    <SafeIcon icon={IconComponent} className={`w-4 h-4 flex-shrink-0 ${showParentBackground ? 'text-white' : 'text-[#071a4a]'}`} />
-                    <span>{item.label}</span>
-                  </div>
-                  {item.subItems && (
-                    <div className="px-2 py-1 flex items-center justify-center hover:bg-black/5 rounded" onClick={(e) => {
-                      e.stopPropagation();
-                      toggleMenu(item.label);
+                  <button type="button" aria-current={pathname === item.href ? 'page' : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={`flex-1 flex items-center gap-2.5 px-3 py-2 text-[13px] text-left rounded-lg ${collapsed ? 'lg:justify-center' : ''}`}
+                    onClick={() => {
+                      if (item.href) router.push(item.href);
+                      setSidebarOpen(false);
                     }}>
-                      <SafeIcon icon={Menu} className={`w-3 h-3 transform transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
-                    </div>
+                    <SafeIcon icon={IconComponent} className={`size-[18px] shrink-0 ${showParentBackground ? 'text-zinc-950' : 'text-zinc-400'}`} />
+                    <span className={collapsed ? 'lg:sr-only' : ''}>{item.label}</span>
+                  </button>
+                  {item.subItems && item.label !== 'Assignments' && item.label !== 'Quizzes' && (
+                    <button type="button" className="p-3" aria-label={`Toggle ${item.label}`} aria-expanded={isExpanded}
+                      onClick={() => toggleMenu(item.label)}>
+                      <ChevronDown className={`size-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                    </button>
                   )}
                 </div>
 
                 {item.subItems && (
-                  <div 
-                    className={`ml-6 overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-60 opacity-100 mt-1' : 'max-h-0 opacity-0'}`}
+                  <div
+                    inert={!isExpanded} className={`ml-6 overflow-hidden transition-all duration-300 ease-in-out ${collapsed ? 'lg:ml-0' : ''} ${isExpanded ? 'max-h-60 opacity-100 mt-1' : 'max-h-0 opacity-0'}`}
                   >
-                    <div className="space-y-1 py-1 pl-4 border-l-2 border-gray-100 ml-2">
+                    <div className={`space-y-1 py-1 pl-4 border-l border-white/20 ml-2 ${collapsed ? 'lg:ml-0 lg:pl-0 lg:border-0' : ''}`}>
                       {item.subItems.map((sub) => (
                         <button
                           key={sub.label}
+                          title={collapsed ? item.label + ' - ' + sub.label : undefined}
+                          aria-label={item.label + ' - ' + sub.label}
                           onClick={() => { router.push(sub.href); setSidebarOpen(false); }}
-                          className={`w-full text-left px-4 py-2.5 text-xs font-bold rounded-xl transition-all
-                            ${pathname === sub.href 
-                              ? 'text-white bg-[#071a4a] shadow-lg shadow-blue-900/20' 
-                              : 'text-gray-500 hover:text-[#071a4a] hover:bg-gray-50'}`}
+                          className={`w-full text-left px-3 py-1.5 text-xs font-medium rounded-lg transition-all
+                            ${pathname === sub.href
+                              ? 'text-zinc-950 bg-amber-300'
+                              : 'text-zinc-300 hover:text-white hover:bg-white/10'}`}
                         >
-                          {sub.label}
+                          <span className={collapsed ? 'lg:hidden' : ''}>{sub.label}</span>
+                          {collapsed && <SafeIcon icon={sub.href.endsWith('/create') ? FileEdit : FolderOpen} className="hidden lg:block size-4 mx-auto" />}
                         </button>
                       ))}
                     </div>
@@ -335,14 +349,14 @@ function DashboardShellContent({
             </div>
             <div className="p-8 space-y-6">
               <div className="flex flex-col items-center mb-4">
-                <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center text-[#071a4a] text-2xl font-bold border-4 border-[#071a4a]/10 mb-3">
+                <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center text-zinc-800 text-2xl font-bold border-4 border-[#071a4a]/10 mb-3">
                   {initials}
                 </div>
-                <span className="inline-block px-3 py-1 bg-[#071a4a]/5 text-[#071a4a] text-[10px] font-black tracking-widest uppercase rounded-full">
+                <span className="inline-block px-3 py-1 bg-[#071a4a]/5 text-zinc-800 text-[10px] font-black tracking-widest uppercase rounded-full">
                   {roleLabel} Portal
                 </span>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-6 pt-4 border-t border-gray-100">
                 <div>
                   <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">First Name</label>
@@ -353,14 +367,14 @@ function DashboardShellContent({
                   <p className="text-sm font-bold text-gray-800">{lastName}</p>
                 </div>
               </div>
-              
+
               <div className="pt-4 border-t border-gray-100">
                 <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Email Address</label>
                 <p className="text-sm font-bold text-gray-800">{user.email}</p>
               </div>
 
               <div className="pt-6">
-                <button 
+                <button
                   onClick={() => setShowProfileModal(false)}
                   className="w-full bg-[#071a4a] hover:bg-[#050f2e] text-white py-2.5 rounded-lg text-sm font-bold shadow-lg shadow-[#071a4a]/20 transition-all active:scale-[0.98]"
                 >
@@ -385,8 +399,8 @@ function DashboardShellContent({
                 <SafeIcon icon={X} className="w-5 h-5" />
               </button>
             </div>
-            
-            <form 
+
+            <form
               onSubmit={async (e) => {
                 e.preventDefault();
                 setPasswordError('');
@@ -409,7 +423,7 @@ function DashboardShellContent({
               <div>
                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-1.5">New Password</label>
                 <div className="relative group">
-                  <SafeIcon icon={Lock} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#071a4a] transition-colors" />
+                  <SafeIcon icon={Lock} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-zinc-800 transition-colors" />
                   <input
                     name="password"
                     type={showPassword ? "text" : "password"}
@@ -421,7 +435,7 @@ function DashboardShellContent({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#071a4a] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-zinc-800 transition-colors"
                   >
                     {showPassword ? <SafeIcon icon={EyeOff} className="w-4 h-4" /> : <SafeIcon icon={Eye} className="w-4 h-4" />}
                   </button>
@@ -431,7 +445,7 @@ function DashboardShellContent({
               <div>
                 <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-1.5">Confirm Password</label>
                 <div className="relative group">
-                  <SafeIcon icon={Lock} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#071a4a] transition-colors" />
+                  <SafeIcon icon={Lock} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-zinc-800 transition-colors" />
                   <input
                     name="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
@@ -442,7 +456,7 @@ function DashboardShellContent({
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#071a4a] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-zinc-800 transition-colors"
                   >
                     {showConfirmPassword ? <SafeIcon icon={EyeOff} className="w-4 h-4" /> : <SafeIcon icon={Eye} className="w-4 h-4" />}
                   </button>
@@ -468,28 +482,42 @@ function DashboardShellContent({
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            <button className="lg:hidden text-gray-500 hover:text-gray-700" onClick={() => setSidebarOpen(true)}>
+        <header className="bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-between sticky top-0 z-10 h-16 shrink-0 sm:px-5 gap-3">
+          <div className="flex items-center min-w-0 gap-3">
+            <button type="button" aria-controls="dashboard-sidebar" aria-expanded={!collapsed}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={toggleSidebar}
+              className="hidden lg:grid place-items-center size-10 shrink-0 rounded-lg text-zinc-800 hover:bg-slate-100">
+              {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            </button>
+            <button aria-label="Open navigation" className="lg:hidden p-2 text-gray-500 hover:text-gray-700" onClick={() => setSidebarOpen(true)}>
               <SafeIcon icon={Menu} className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              {pathname === '/admin' && (
+                <h1 className="truncate text-base font-bold tracking-tight text-zinc-800 sm:text-xl">
+                  Academic Overview
+                </h1>
+              )}
               {selectedModuleName && (
-                <div className="hidden md:flex items-center gap-2.5 bg-[#071a4a] text-white px-5 py-2 rounded-xl shadow-lg shadow-blue-900/10 border border-blue-400/20 animate-in fade-in slide-in-from-left-4 duration-500">
-                   <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                   <span className="text-[10px] font-black uppercase tracking-widest text-blue-200/60 leading-none">Selected:</span>
-                   <span className="text-[14px] font-black tracking-tight leading-none italic">{selectedModuleName}</span>
+                <div className="hidden md:flex min-w-0 items-center gap-2 bg-amber-50 text-amber-950 px-3 py-2 rounded-lg text-sm">
+                   <div className="w-1.5 h-1.5 bg-amber-500 rounded-full shrink-0"></div>
+                   <span className="font-medium text-amber-900">Course:</span>
+                   <span className="font-semibold truncate">{selectedModuleName}</span>
                 </div>
               )}
               {headerExtra}
             </div>
           </div>
 
-          <div className="flex items-center gap-3 ml-auto">
+          <div className="flex items-center gap-3 ml-auto shrink-0">
+            <span className="hidden xl:block text-sm font-medium text-slate-700 truncate max-w-44">{user.name}</span>
             <div className="relative">
               <button
+                aria-label="Account menu" aria-expanded={dropdownOpen}
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="w-9 h-9 rounded-full bg-[#071a4a] text-white text-sm font-semibold flex items-center justify-center hover:bg-[#050f2e] transition-colors"
+                className="size-9 rounded-full bg-amber-100 text-amber-950 ring-1 ring-amber-300 text-xs font-semibold flex items-center justify-center hover:bg-amber-200 transition-colors"
               >
                 {initials}
               </button>
@@ -500,12 +528,12 @@ function DashboardShellContent({
                     <p className="text-sm font-semibold text-gray-800 truncate">{user.name}</p>
                     <p className="text-xs text-gray-500 truncate">{user.email}</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => { setDropdownOpen(false); setShowProfileModal(true); }}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
                     <SafeIcon icon={User} className="w-4 h-4" /> Profile
                   </button>
-                  <button 
+                  <button
                     onClick={() => { setDropdownOpen(false); setShowPasswordModal(true); setPasswordError(''); setPasswordSuccess(''); }}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
                     <SafeIcon icon={KeyRound} className="w-4 h-4" /> Password Setting
@@ -522,8 +550,8 @@ function DashboardShellContent({
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8 scrollbar-hide">
-          {children}
+        <main className="flex-1 overflow-auto p-3 sm:p-5 custom-scrollbar">
+          <div className="mx-auto max-w-[1500px]">{children}</div>
         </main>
       </div>
     </div>

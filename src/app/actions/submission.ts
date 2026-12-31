@@ -20,11 +20,7 @@ export async function submitAssessment(formData: FormData) {
       return { error: 'Missing required fields or file.' };
     }
 
-    // Check assessment and deadline using raw SQL
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE id = ?`,
-      assessmentId
-    );
+    const assessments = await prisma.assessment.findMany({ where: { id: assessmentId } });
 
     if (assessments.length === 0) return { error: 'Assessment not found.' };
     const assessment = assessments[0];
@@ -50,13 +46,11 @@ export async function submitAssessment(formData: FormData) {
 
     const fileUrl = `/${relativePath}`;
 
-    // Database record using raw SQL to avoid type issues with new model
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO Submission (studentId, assessmentId, fileName, fileUrl, submittedAt, updatedAt)
-       VALUES (?, ?, ?, ?, NOW(), NOW())
-       ON DUPLICATE KEY UPDATE fileName = VALUES(fileName), fileUrl = VALUES(fileUrl), submittedAt = NOW(), updatedAt = NOW()`,
-      userId, assessmentId, file.name, fileUrl
-    );
+    await prisma.submission.upsert({
+      where: { studentId_assessmentId: { studentId: userId, assessmentId } },
+      create: { studentId: userId, assessmentId, fileName: file.name, fileUrl },
+      update: { fileName: file.name, fileUrl, submittedAt: new Date() }
+    });
 
     revalidatePath('/student/assignments');
     revalidatePath('/student/quizzes');

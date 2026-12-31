@@ -5,10 +5,7 @@ import { revalidatePath } from 'next/cache';
 
 export async function getAnnouncements(moduleId: number) {
   try {
-    const announcements = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Announcement WHERE moduleId = ? ORDER BY createdAt DESC`,
-      moduleId
-    );
+    const announcements = await prisma.announcement.findMany({ where: { moduleId }, orderBy: { createdAt: "desc" } });
     return { success: true, announcements };
   } catch (error: any) {
     console.error('Error fetching announcements:', error);
@@ -26,11 +23,7 @@ export async function createAnnouncement(formData: FormData) {
       return { error: 'Title and content are required.' };
     }
 
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO Announcement (title, content, moduleId, createdAt, updatedAt) 
-       VALUES (?, ?, ?, NOW(), NOW())`,
-      title, content, moduleId
-    );
+    await prisma.announcement.create({ data: { title, content, moduleId } });
 
     revalidatePath('/teacher/announcement');
     return { success: true };
@@ -50,10 +43,7 @@ export async function updateAnnouncement(formData: FormData) {
       return { error: 'ID, title and content are required.' };
     }
 
-    await prisma.$executeRawUnsafe(
-      `UPDATE Announcement SET title = ?, content = ?, updatedAt = NOW() WHERE id = ?`,
-      title, content, id
-    );
+    await prisma.announcement.update({ where: { id }, data: { title, content } });
 
     revalidatePath('/teacher/announcement');
     return { success: true };
@@ -65,7 +55,7 @@ export async function updateAnnouncement(formData: FormData) {
 
 export async function deleteAnnouncement(id: number) {
   try {
-    await prisma.$executeRawUnsafe(`DELETE FROM Announcement WHERE id = ?`, id);
+    await prisma.announcement.delete({ where: { id } });
     revalidatePath('/teacher/announcement');
     return { success: true };
   } catch (error: any) {

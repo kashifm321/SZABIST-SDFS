@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginUser } from '@/app/actions/auth';
-import Link from 'next/link';
+
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function LoginForm({ targetRole }: { targetRole: string }) {
@@ -72,18 +72,14 @@ export default function LoginForm({ targetRole }: { targetRole: string }) {
           />
           <button
             type="button"
-            tabIndex={-1}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        <div className="text-right pt-1">
-          <Link href="#" className="text-[12px] text-gray-500 hover:text-[#071a4a] hover:underline transition-colors mt-1 inline-block">
-            Forget Password
-          </Link>
-        </div>
+        <p className="text-xs text-slate-500 pt-2">Forgot your password? Contact your administrator.</p>
       </div>
 
       <button
@@ -95,7 +91,7 @@ export default function LoginForm({ targetRole }: { targetRole: string }) {
             : 'bg-[#071a4a] hover:bg-[#050f2e]'
         }`}
       >
-        {isPending ? 'Logging in...' : 'Login'}
+        {isPending ? 'Signing in...' : 'Sign in'}
       </button>
     </form>
   );

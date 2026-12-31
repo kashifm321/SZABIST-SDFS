@@ -122,16 +122,12 @@ export async function updateModuleOutline(formData: FormData) {
       dummyUrl = `/uploads/outlines/${fileName}`;
     }
 
-    // Using raw SQL to bypass Prisma Client generation issues (EPERM/file locks)
-    await prisma.$executeRawUnsafe(
-      `UPDATE Module SET outlineName = ?, outlineUrl = ? WHERE id = ?`,
-      fileName, dummyUrl, moduleId
-    );
+    await prisma.module.update({ where: { id: moduleId }, data: { outlineName: fileName, outlineUrl: dummyUrl } });
 
     revalidatePath('/teacher/outline');
     return { success: true };
   } catch (error: any) {
-    console.error('Raw SQL Update Error:', error);
+    console.error('Database Update Error:', error);
     return { error: 'Failed to update course outline in database.' };
   }
 }
@@ -148,16 +144,12 @@ export async function updateModuleRegisteredStudents(formData: FormData) {
       dummyUrl = `/uploads/students_list/${fileName}`;
     }
 
-    // Using raw SQL to bypass Prisma Client generation issues (EPERM/file locks)
-    await prisma.$executeRawUnsafe(
-      `UPDATE Module SET registeredStudentsName = ?, registeredStudentsUrl = ? WHERE id = ?`,
-      fileName, dummyUrl, moduleId
-    );
+    await prisma.module.update({ where: { id: moduleId }, data: { registeredStudentsName: fileName, registeredStudentsUrl: dummyUrl } });
 
     revalidatePath('/teacher/students');
     return { success: true };
   } catch (error: any) {
-    console.error('Raw SQL Update Error:', error);
+    console.error('Database Update Error:', error);
     return { error: 'Failed to update registered students file in database.' };
   }
 }
@@ -174,16 +166,12 @@ export async function updateModuleLectureProgress(formData: FormData) {
       dummyUrl = `/uploads/progress_reports/${fileName}`;
     }
 
-    // Using raw SQL to bypass Prisma Client generation issues (EPERM/file locks)
-    await prisma.$executeRawUnsafe(
-      `UPDATE Module SET lectureProgressName = ?, lectureProgressUrl = ? WHERE id = ?`,
-      fileName, dummyUrl, moduleId
-    );
+    await prisma.module.update({ where: { id: moduleId }, data: { lectureProgressName: fileName, lectureProgressUrl: dummyUrl } });
 
     revalidatePath('/teacher/progress');
     return { success: true };
   } catch (error: any) {
-    console.error('Raw SQL Update Error:', error);
+    console.error('Database Update Error:', error);
     return { error: 'Failed to update lecture progress file in database.' };
   }
 }
@@ -200,16 +188,12 @@ export async function updateModuleRecapSheet(formData: FormData) {
       dummyUrl = `/uploads/recap_sheets/${fileName}`;
     }
 
-    // Using raw SQL to bypass Prisma Client generation issues (EPERM/file locks)
-    await prisma.$executeRawUnsafe(
-      `UPDATE Module SET recapSheetName = ?, recapSheetUrl = ? WHERE id = ?`,
-      fileName, dummyUrl, moduleId
-    );
+    await prisma.module.update({ where: { id: moduleId }, data: { recapSheetName: fileName, recapSheetUrl: dummyUrl } });
 
     revalidatePath('/teacher/recap');
     return { success: true };
   } catch (error: any) {
-    console.error('Raw SQL Update Error:', error);
+    console.error('Database Update Error:', error);
     return { error: 'Failed to update recap sheet file in database.' };
   }
 }
@@ -226,36 +210,24 @@ export async function updateModuleFcar(formData: FormData) {
       dummyUrl = `/uploads/fcars/${fileName}`;
     }
 
-    await prisma.$executeRawUnsafe(
-      `UPDATE Module SET fcarName = ?, fcarUrl = ? WHERE id = ?`,
-      fileName, dummyUrl, moduleId
-    );
+    await prisma.module.update({ where: { id: moduleId }, data: { fcarName: fileName, fcarUrl: dummyUrl } });
 
     revalidatePath('/teacher/fcar');
     return { success: true };
   } catch (error: any) {
-    console.error('Raw SQL Update Error:', error);
+    console.error('Database Update Error:', error);
     return { error: 'Failed to update FCAR file in database.' };
   }
 }
 
 export async function getModuleOutline(moduleId: number) {
   try {
-    // Using raw SQL for fetching to ensure we get the new columns even if client is old
-    const results = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT m.*, c.name as courseName, c.code as courseCode 
-       FROM Module m 
-       LEFT JOIN Course c ON m.courseId = c.id 
-       WHERE m.id = ?`,
-      moduleId
-    );
+    const module = await getModuleWithCourse(moduleId);
 
-    if (!results || results.length === 0) {
+    if (!module) {
       return { success: false, error: 'Module not found.' };
     }
 
-    const module = results[0];
-    // Map raw results to expected format
     const formattedModule = {
       ...module,
       course: module.courseId ? { name: module.courseName, code: module.courseCode } : null
@@ -263,33 +235,24 @@ export async function getModuleOutline(moduleId: number) {
 
     return { success: true, module: formattedModule };
   } catch (error) {
-    console.error('Raw SQL Fetch Error:', error);
+    console.error('Database Fetch Error:', error);
     return { error: 'Failed to fetch course outline from database.' };
   }
 }
 
 export async function getModuleSummary(moduleId: number) {
   try {
-    const results = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT m.*, c.name as courseName, c.code as courseCode 
-       FROM Module m 
-       LEFT JOIN Course c ON m.courseId = c.id 
-       WHERE m.id = ?`,
-      moduleId
-    );
+    const module = await getModuleWithCourse(moduleId);
 
-    if (!results || results.length === 0) {
+    if (!module) {
       return { success: false, error: 'Module not found.' };
     }
 
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE moduleId = ? ORDER BY type ASC, sequenceNo ASC`,
-      moduleId
-    );
+    const assessments = await prisma.assessment.findMany({ where: { moduleId }, orderBy: [{ type: "asc" }, { sequenceNo: "asc" }] });
 
     return { 
       success: true, 
-      module: results[0],
+      module,
       assessments 
     };
   } catch (error) {
@@ -300,29 +263,15 @@ export async function getModuleSummary(moduleId: number) {
 
 export async function getDownloadableFiles(moduleId: number) {
   try {
-    const results = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT m.*, c.name as courseName, c.code as courseCode 
-       FROM Module m 
-       LEFT JOIN Course c ON m.courseId = c.id 
-       WHERE m.id = ?`,
-      moduleId
-    );
+    const module = await getModuleWithCourse(moduleId);
 
-    if (!results || results.length === 0) {
+    if (!module) {
       return { success: false, error: 'Module not found.' };
     }
 
-    const module = results[0];
+    const assessments = await prisma.assessment.findMany({ where: { moduleId } });
 
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE moduleId = ?`,
-      moduleId
-    );
-
-    const materials = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Material WHERE moduleId = ?`,
-      moduleId
-    );
+    const materials = await prisma.material.findMany({ where: { moduleId } });
 
     return { 
       success: true, 
@@ -334,7 +283,7 @@ export async function getDownloadableFiles(moduleId: number) {
         progress: module.lectureProgressUrl ? { name: module.lectureProgressName || 'Lecture Progress.pdf', url: module.lectureProgressUrl } : null,
         recap: module.recapSheetUrl ? { name: module.recapSheetName || 'Recap Sheet.pdf', url: module.recapSheetUrl } : null,
         fcar: module.fcarUrl ? { name: module.fcarName || 'FCAR.pdf', url: module.fcarUrl } : null,
-        materials: materials.map(m => ({ name: m.title || m.fileUrl.split('/').pop(), url: m.fileUrl })),
+        materials: materials.map(m => ({ name: m.title || m.fileUrl.split('/').pop() || 'Material', url: m.fileUrl })),
         assessments: assessments.map(a => ({ 
           type: a.type, 
           name: a.fileName, 
@@ -353,4 +302,14 @@ export async function getDownloadableFiles(moduleId: number) {
     console.error('Download Files Fetch Error:', error);
     return { error: 'Failed to fetch downloadable files.' };
   }
+}
+
+async function getModuleWithCourse(id: number) {
+  const result = await prisma.module.findUnique({
+    where: { id },
+    include: { course: { select: { name: true, code: true } } }
+  });
+  if (!result) return null;
+  const { course, ...row } = result;
+  return { ...row, courseName: course?.name ?? null, courseCode: course?.code ?? null };
 }

@@ -42,15 +42,11 @@ export async function getStudentDashboardData(userId: number) {
 
 export async function getStudentAssessments(userId: number, moduleId: number, type: 'ASSIGNMENT' | 'QUIZ') {
   try {
-    // Using raw SQL to be consistent with project patterns and avoid lints
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT a.*, s.marksObtained, s.fileUrl as submissionUrl, s.fileName as submissionName, s.submittedAt 
-       FROM Assessment a 
-       LEFT JOIN Submission s ON a.id = s.assessmentId AND s.studentId = ?
-       WHERE a.moduleId = ? AND a.type = ? AND a.isAssigned = 1
-       ORDER BY a.createdAt DESC`,
-      userId, moduleId, type
-    );
+    const assessments = await prisma.assessment.findMany({
+      where: { moduleId, type, isAssigned: true },
+      include: { submissions: { where: { studentId: userId } } },
+      orderBy: { createdAt: 'desc' }
+    });
 
     return {
       success: true,
@@ -62,11 +58,11 @@ export async function getStudentAssessments(userId: number, moduleId: number, ty
         fileUrl: a.fileUrl,
         fileName: a.fileName,
         marks: a.marks,
-        marksObtained: a.marksObtained,
-        submissionStatus: a.submittedAt ? 'Submitted' : 'Pending',
-        submissionUrl: a.submissionUrl,
-        submissionName: a.submissionName,
-        submittedAt: a.submittedAt
+        marksObtained: a.submissions[0]?.marksObtained,
+        submissionStatus: a.submissions[0]?.submittedAt ? 'Submitted' : 'Pending',
+        submissionUrl: a.submissions[0]?.fileUrl,
+        submissionName: a.submissions[0]?.fileName,
+        submittedAt: a.submissions[0]?.submittedAt
       }))
     };
   } catch (error) {
@@ -77,10 +73,7 @@ export async function getStudentAssessments(userId: number, moduleId: number, ty
 
 export async function getStudentMaterials(moduleId: number) {
   try {
-    const materials = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Material WHERE moduleId = ? ORDER BY createdAt ASC`,
-      moduleId
-    );
+    const materials = await prisma.material.findMany({ where: { moduleId }, orderBy: { createdAt: "asc" } });
 
     return {
       success: true,
@@ -101,10 +94,7 @@ export async function getStudentMaterials(moduleId: number) {
 
 export async function getStudentSolutions(moduleId: number) {
   try {
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE moduleId = ? AND solutionShowToStudent = 1 AND solutionFileName IS NOT NULL ORDER BY type ASC`,
-      moduleId
-    );
+    const assessments = await prisma.assessment.findMany({ where: { moduleId, solutionShowToStudent: true, solutionFileName: { not: null } }, orderBy: { type: "asc" } });
 
     return {
       success: true,
@@ -125,10 +115,7 @@ export async function getStudentSolutions(moduleId: number) {
 
 export async function getStudentAnnouncements(moduleId: number) {
   try {
-    const announcements = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Announcement WHERE moduleId = ? ORDER BY createdAt DESC`,
-      moduleId
-    );
+    const announcements = await prisma.announcement.findMany({ where: { moduleId }, orderBy: { createdAt: "desc" } });
 
     return {
       success: true,

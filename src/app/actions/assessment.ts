@@ -1,5 +1,6 @@
 'use server';
 
+import type { AssessmentType, Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { writeFile, mkdir } from 'fs/promises';
@@ -21,11 +22,7 @@ async function saveFileLocally(file: File | null, type: string) {
 
 export async function getAssessments(moduleId: number, type: string) {
   try {
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE moduleId = ? AND type = ? AND isAssigned = 0 ORDER BY sequenceNo ASC`,
-      moduleId,
-      type
-    );
+    const assessments = await prisma.assessment.findMany({ where: { moduleId, type: type as AssessmentType, isAssigned: false }, orderBy: { sequenceNo: "asc" } });
     return { success: true, assessments };
   } catch (error: any) {
     console.error('Error fetching assessments:', error);
@@ -35,11 +32,7 @@ export async function getAssessments(moduleId: number, type: string) {
 
 export async function getAssignedAssessments(moduleId: number, type: string) {
   try {
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE moduleId = ? AND type = ? AND isAssigned = 1 ORDER BY createdAt DESC`,
-      moduleId,
-      type
-    );
+    const assessments = await prisma.assessment.findMany({ where: { moduleId, type: type as AssessmentType, isAssigned: true }, orderBy: { createdAt: "desc" } });
     return { success: true, assessments };
   } catch (error: any) {
     console.error('Error fetching assigned assessments:', error);
@@ -71,10 +64,7 @@ export async function createAssessment(formData: FormData) {
 
     // 1. Validation for unique structural assignments (Folder management)
     if (!isAssigned && sequenceNo !== null) {
-      const existing = await prisma.$queryRawUnsafe<any[]>(
-        `SELECT id FROM Assessment WHERE moduleId = ? AND type = ? AND sequenceNo = ? AND isAssigned = 0`,
-        moduleId, type, sequenceNo
-      );
+      const existing = await prisma.assessment.findMany({ where: { moduleId, type: type as AssessmentType, sequenceNo, isAssigned: false }, select: { id: true } });
 
       if (existing && existing.length > 0) {
         return { error: `${type.charAt(0) + type.slice(1).toLowerCase()} ${sequenceNo} already exists. Please use a unique number.` };
@@ -89,11 +79,7 @@ export async function createAssessment(formData: FormData) {
     const fileUrl = `/uploads/${type.toLowerCase()}s/${fileName}`;
 
     // 3. Insert
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO Assessment (type, sequenceNo, marks, startDate, endDate, time, fileUrl, fileName, title, isAssigned, moduleId, createdAt, updatedAt) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
-      type, sequenceNo, marks, startDate, endDate, time, fileUrl, fileName, title, isAssigned ? 1 : 0, moduleId
-    );
+    await prisma.assessment.create({ data: { type: type as AssessmentType, sequenceNo, marks, startDate, endDate, time, fileUrl, fileName, title, isAssigned, moduleId } });
 
     const path = type === 'ASSIGNMENT' ? '/teacher/assignments' : 
                  type === 'QUIZ' ? '/teacher/quizzes' : 
@@ -129,32 +115,25 @@ export async function editAssessment(formData: FormData) {
     }
 
     // Build incremental update
-    let sqlParts = ["updatedAt = NOW()"];
-    let params: any[] = [];
+    const data: Prisma.AssessmentUpdateInput = {};
 
     if (marks !== undefined && !isNaN(marks)) {
-      sqlParts.push("marks = ?");
-      params.push(marks);
+      data.marks = marks;
     }
     if (title !== null && title !== undefined) {
-      sqlParts.push("title = ?");
-      params.push(title);
+      data.title = title;
     }
     if (startDate && startDate !== 'null' && startDate !== '') {
-      sqlParts.push("startDate = ?");
-      params.push(startDate);
+      data.startDate = startDate;
     }
     if (endDate && endDate !== 'null' && endDate !== '') {
-      sqlParts.push("endDate = ?");
-      params.push(endDate);
+      data.endDate = endDate;
     }
     if (time && time !== 'null' && time !== '') {
-      sqlParts.push("time = ?");
-      params.push(time);
+      data.time = time;
     }
     if (rawShowToStudent !== null) {
-      sqlParts.push("solutionShowToStudent = ?");
-      params.push(showToStudent ? 1 : 0);
+      data.solutionShowToStudent = showToStudent;
     }
     
     if (fileName && fileName !== 'null' && fileName !== '') {
@@ -162,17 +141,14 @@ export async function editAssessment(formData: FormData) {
       if (fileData && fileData.size > 0) {
         await saveFileLocally(fileData, type);
         const fileUrl = `/uploads/${type.toLowerCase()}s/${fileName}`;
-        sqlParts.push("fileName = ?");
-        params.push(fileName);
-        sqlParts.push("fileUrl = ?");
-        params.push(fileUrl);
+        data.fileName = fileName;
+        data.fileUrl = fileUrl;
       }
     }
 
-    const sql = `UPDATE Assessment SET ${sqlParts.join(', ')} WHERE id = ?`;
-    params.push(assessmentId);
 
-    await prisma.$executeRawUnsafe(sql, ...params);
+
+    await prisma.assessment.update({ where: { id: assessmentId }, data });
 
     const path = type === 'ASSIGNMENT' ? '/teacher/assignments' : 
                  type === 'QUIZ' ? '/teacher/quizzes' : 
@@ -189,7 +165,7 @@ export async function editAssessment(formData: FormData) {
 
 export async function deleteAssessment(id: number, type: string) {
   try {
-    await prisma.$executeRawUnsafe(`DELETE FROM Assessment WHERE id = ?`, id);
+    await prisma.assessment.delete({ where: { id } });
 
     const path = type === 'ASSIGNMENT' ? '/teacher/assignments' : 
                  type === 'QUIZ' ? '/teacher/quizzes' : 
@@ -212,7 +188,7 @@ export async function updateAssessmentSolution(formData: FormData) {
   const showToStudent = formData.get('showToStudent') === 'true';
 
   try {
-    const check = await prisma.$queryRawUnsafe<any[]>(`SELECT type FROM Assessment WHERE id = ?`, assessmentId);
+    const check = await prisma.assessment.findMany({ where: { id: assessmentId } });
     let typeContext = 'assignment';
     if (check.length > 0) {
       typeContext = check[0].type;
@@ -222,24 +198,16 @@ export async function updateAssessmentSolution(formData: FormData) {
       await saveFileLocally(fileData, typeContext);
     }
     
-    let sql = '';
-    let params: any[] = [];
-
+    const data: Prisma.AssessmentUpdateInput = {};
     if (solutionType === 'solution') {
-      sql = `UPDATE Assessment SET solutionFileName = ?, solutionShowToStudent = ?, updatedAt = NOW() WHERE id = ?`;
-      params = [fileName, showToStudent ? 1 : 0, assessmentId];
-    } else if (solutionType === 'best') {
-      sql = `UPDATE Assessment SET bestFileName = ?, updatedAt = NOW() WHERE id = ?`;
-      params = [fileName, assessmentId];
-    } else if (solutionType === 'avg') {
-      sql = `UPDATE Assessment SET avgFileName = ?, updatedAt = NOW() WHERE id = ?`;
-      params = [fileName, assessmentId];
-    } else if (solutionType === 'worst') {
-      sql = `UPDATE Assessment SET worstFileName = ?, updatedAt = NOW() WHERE id = ?`;
-      params = [fileName, assessmentId];
-    }
+      data.solutionFileName = fileName;
+      data.solutionShowToStudent = showToStudent;
+    } else if (solutionType === 'best') data.bestFileName = fileName;
+    else if (solutionType === 'avg') data.avgFileName = fileName;
+    else if (solutionType === 'worst') data.worstFileName = fileName;
+    else return { error: 'Invalid solution type.' };
 
-    await prisma.$executeRawUnsafe(sql, ...params);
+    await prisma.assessment.update({ where: { id: assessmentId }, data });
 
     const path = typeContext === 'ASSIGNMENT' ? '/teacher/assignments' : 
                  typeContext === 'QUIZ' ? '/teacher/quizzes' : 

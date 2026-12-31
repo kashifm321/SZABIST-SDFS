@@ -5,30 +5,20 @@ import { revalidatePath } from 'next/cache';
 
 export async function getSubmissionDetails(assessmentId: number) {
   try {
-    // 1. Get assessment info to know the module using raw SQL
-    const assessments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Assessment WHERE id = ?`,
-      assessmentId
-    );
+    const assessments = await prisma.assessment.findMany({ where: { id: assessmentId } });
 
     if (!assessments || assessments.length === 0) return { error: 'Assessment not found.' };
     const assessment = assessments[0];
 
     // 2. Get all students enrolled in this module
     // We join User with StudentEnrollment to get student details
-    const enrollments = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT u.id, u.name, u.registrationNumber, u.email 
-       FROM User u
-       INNER JOIN StudentEnrollment se ON u.id = se.studentId
-       WHERE se.moduleId = ?`,
-      assessment.moduleId
-    );
+    const enrollments = await prisma.user.findMany({
+      where: { enrollments: { some: { moduleId: assessment.moduleId } } },
+      select: { id: true, name: true, registrationNumber: true, email: true }
+    });
 
     // 3. Get all submissions for this assessment
-    const submissions = await prisma.$queryRawUnsafe<any[]>(
-      `SELECT * FROM Submission WHERE assessmentId = ?`,
-      assessmentId
-    );
+    const submissions = await prisma.submission.findMany({ where: { assessmentId } });
 
     // 4. Map them together
     const data = enrollments.map(student => {
@@ -71,16 +61,11 @@ export async function gradeSubmission(submissionData: {
   try {
     const { studentId, assessmentId, marks, feedback } = submissionData;
 
-    // Use raw SQL for upsert logic
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO Submission (studentId, assessmentId, marksObtained, feedback, submittedAt, updatedAt)
-       VALUES (?, ?, ?, ?, NOW(), NOW())
-       ON DUPLICATE KEY UPDATE marksObtained = VALUES(marksObtained), feedback = VALUES(feedback), updatedAt = NOW()`,
-      studentId, 
-      assessmentId, 
-      marks, 
-      feedback || ''
-    );
+    await prisma.submission.upsert({
+      where: { studentId_assessmentId: { studentId, assessmentId } },
+      create: { studentId, assessmentId, marksObtained: marks, feedback: feedback || '' },
+      update: { marksObtained: marks, feedback: feedback || '' }
+    });
 
     revalidatePath('/teacher/assignments/submissions');
     revalidatePath('/teacher/quizzes/submissions');

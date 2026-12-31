@@ -1,5 +1,6 @@
 'use client';
 
+import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState } from 'react';
 import { useDashboard } from '@/components/layout/DashboardContext';
 import { getDownloadableFiles } from '@/app/actions/module';
@@ -152,19 +153,19 @@ export default function DownloadPage() {
   };
 
   if (!selectedModuleId) {
-    return <div className="p-8 text-center text-gray-500 font-bold uppercase tracking-widest text-xs">Please select a course to download files.</div>;
+    return <CoursePrompt role="teacher">Please select a course to download files.</CoursePrompt>;
   }
 
   return (
-    <div className="p-4 md:p-12 w-full max-w-[1250px] mx-auto space-y-8 animate-in fade-in duration-500">
+    <div className="p-4 md:p-12 w-full max-w-[1250px] mx-auto space-y-5 animate-in fade-in duration-500">
       <Script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" strategy="lazyOnload" />
 
-      <div className="bg-white rounded-[32px] border border-gray-100 shadow-2xl p-6 md:p-10 space-y-8">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-2xl p-6 md:p-10 space-y-5">
          <div className="flex items-center gap-4 border-b border-gray-50 pb-8">
             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
               <FileArchive className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-black text-[#071a4a] tracking-tight">Download Course Files</h2>
+            <h2 className="text-2xl font-black text-[#292a2e] tracking-tight">Download Course Files</h2>
          </div>
 
          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -207,7 +208,7 @@ export default function DownloadPage() {
            <button 
              onClick={handleDownload}
              disabled={downloading || selected.length === 0}
-             className="w-full bg-[#071a4a] hover:bg-[#051133] text-white py-5 rounded-2xl font-black text-sm shadow-xl shadow-blue-900/20 transition-all active:scale-95 disabled:grayscale disabled:opacity-50 flex items-center justify-center gap-3"
+             className="w-full bg-[#292a2e] hover:bg-[#051133] text-white py-5 rounded-2xl font-black text-sm shadow-xl shadow-stone-900/10 transition-all active:scale-95 disabled:grayscale disabled:opacity-50 flex items-center justify-center gap-3"
            >
              {downloading ? (
                <><Loader2 className="w-5 h-5 animate-spin" /> Preparing Archive...</>

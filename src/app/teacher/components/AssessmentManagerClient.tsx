@@ -1,5 +1,7 @@
 'use client';
 
+import { usePagination } from '@/components/ui/usePagination';
+import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
 import { useDashboard } from '@/components/layout/DashboardContext';
 import { getAssessments, createAssessment, deleteAssessment, updateAssessmentSolution, editAssessment } from '@/app/actions/assessment';
@@ -37,23 +39,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
   useEffect(() => {
     if (!selectedModuleId) return;
 
-    async function fetchHeaderInfo() {
-      const res = await getModuleSummary(Number(selectedModuleId));
-      if (res.success && res.module) {
-        const courseName = res.module.courseName || res.module.name || 'Selected Course';
-        setHeaderExtra(
-          <div className="flex items-center animate-in fade-in slide-in-from-left-2 transition-all">
-            <div className="h-4 w-[2px] bg-gray-200 mx-3 hidden sm:block"></div>
-            <div className="bg-[#071a4a] text-white px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-2 border border-blue-400/20">
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-300/80">Selected Course:</span>
-                <span className="text-[13px] font-bold tracking-tight">{courseName}</span>
-            </div>
-          </div>
-        );
-      }
-    }
-
-    fetchHeaderInfo();
+    // Header Breadcrumb is managed globally by DashboardShell
     return () => setHeaderExtra(null);
   }, [selectedModuleId, setHeaderExtra]);
 
@@ -202,12 +188,10 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
     setSubmitting(false);
   };
 
+  const assessmentsPage = usePagination(assessments, selectedModuleId);
+
   if (!selectedModuleId) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="text-gray-500 font-medium">Please select a course from the Dashboard first.</p>
-      </div>
-    );
+    return <CoursePrompt role="teacher">Please select a course to continue.</CoursePrompt>;
   }
 
   // Calculate next available sequence number
@@ -231,12 +215,19 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div className="bg-[#e4e9f2] text-center font-bold text-sm py-4 rounded-md text-[#071a4a] border border-gray-200/60 shadow-sm">
-        {title}
+    <div className="p-4 max-w-7xl mx-auto space-y-4 animate-in fade-in duration-700">
+      
+      {/* Premium Headerpattern */}
+      <div className="bg-[#292a2e] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-blue-400/20 transition-all duration-700"></div>
+        <div className="relative z-10 flex items-center justify-center">
+           <div className="text-center">
+             <h1 className="text-white">{title}</h1>
+           </div>
+        </div>
       </div>
 
-      <div className="flex items-center gap-4 mt-12 bg-white/50 backdrop-blur-sm p-4 rounded-[2rem] border border-gray-100 shadow-sm w-fit">
+      <div className="flex items-center gap-4 mt-6 bg-white/50 backdrop-blur-sm p-4 rounded-[2rem] border border-gray-100 shadow-sm w-fit mx-auto">
         <button 
           onClick={() => {
             if (assessments.length >= maxItems) {
@@ -253,13 +244,13 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
             setErrorMsg('');
           }}
           disabled={assessments.length >= maxItems}
-          className="bg-gradient-to-r from-[#071a4a] to-[#0a276e] text-white px-8 py-3.5 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-[#071a4a]/20 hover:shadow-[#071a4a]/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:grayscale cursor-pointer"
+          className="bg-gradient-to-r from-[#292a2e] to-[#0a276e] text-white px-8 py-3.5 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-[#292a2e]/20 hover:shadow-[#292a2e]/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:grayscale cursor-pointer"
         >
           <Upload className="w-4 h-4" /> Add {getSingleTitle()}
         </button>
         <button 
           onClick={loadData}
-          className="bg-white text-[#071a4a] p-3.5 rounded-full shadow-lg border border-gray-100 hover:bg-gray-50 transition-all active:scale-95 group"
+          className="bg-white text-[#292a2e] p-3.5 rounded-full shadow-lg border border-gray-100 hover:bg-gray-50 transition-all active:scale-95 group"
         >
           <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700" />
         </button>
@@ -276,7 +267,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
       ) : (
         <div className="mt-8 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-in fade-in">
           <table className="w-full text-sm text-center">
-            <thead className="bg-[#f8f9fc] border-b border-gray-200 text-xs text-[#071a4a] uppercase tracking-wider font-extrabold">
+            <thead className="bg-[#292a2e] border-b border-gray-200 text-xs text-white uppercase tracking-wider font-extrabold">
               <tr>
                 <th className="py-4 px-3 border-r border-gray-200">{type === 'ASSIGNMENT' || type === 'QUIZ' ? 'No' : 'Sr'}</th>
                 <th className="py-4 px-3 border-r border-gray-200">Marks</th>
@@ -291,41 +282,41 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
-              {assessments.map((item) => (
+              {assessmentsPage.items.map((item) => (
                 <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="py-4 px-3 border-r border-gray-200 font-bold text-gray-800">{item.sequenceNo || 1}</td>
                   <td className="py-4 px-3 border-r border-gray-200 font-medium text-gray-800">{item.marks}</td>
                   <td className="py-4 px-3 border-r border-gray-200 text-gray-600">{item.startDate}</td>
                   <td className="py-4 px-3 border-r border-gray-200 text-gray-600">{item.endDate}</td>
                   <td className="py-4 px-3 border-r border-gray-200">
-                    <button onClick={(e) => { e.preventDefault(); setViewFileUrl(item.fileUrl); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
+                    <button onClick={(e) => { e.preventDefault(); setViewFileUrl(item.fileUrl); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.solutionFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.solutionFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.solutionFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'solution' }); setSolPendingFile(null); setShowToStudent(true); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'solution' }); setSolPendingFile(null); setShowToStudent(true); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.bestFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.bestFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.bestFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'best' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'best' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.avgFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.avgFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.avgFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'avg' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'avg' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.worstFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.worstFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.worstFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'worst' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'worst' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 flex items-center justify-center gap-3">
@@ -339,7 +330,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                       setAvgFile(null); 
                       setWorstFile(null); 
                       setErrorMsg(''); 
-                    }} className="text-gray-400 hover:text-[#071a4a] transition-colors"><Edit className="w-4 h-4" /></button>
+                    }} className="text-gray-400 hover:text-[#292a2e] transition-colors"><Edit className="w-4 h-4" /></button>
                     <button onClick={() => setDeleteConfirmId(item.id)} className="text-gray-400 hover:text-red-600 transition-colors"><Trash2 className="w-4 h-4" /></button>
                   </td>
                 </tr>
@@ -351,213 +342,209 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
           </div>
         </div>
       )}
+      {assessmentsPage.controls}
 
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-[2px] animate-in fade-in duration-300">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col animate-in zoom-in-95 duration-300">
+          <div className={`bg-white w-full ${editingId ? 'max-w-3xl' : 'max-w-4xl'} rounded-xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col animate-in zoom-in-95 duration-300`}>
             
-            {/* Modal Header */}
-            <div className="px-10 py-6 border-b border-gray-100 flex items-center justify-between bg-white relative">
-              <button 
-                onClick={() => { setShowModal(false); setEditingId(null); }}
-                className="text-gray-400 hover:text-gray-600 transition-colors p-1"
-              >
-                <X className="w-6 h-6" />
-              </button>
-              
-              <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-800 border border-gray-100 shadow-sm">
-                   <FileText className="w-5 h-5" />
+            {/* Modal Header: Clean White Layout */}
+            <div className="px-8 py-5 border-b border-gray-100 flex items-center justify-between bg-white relative">
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={() => { setShowModal(false); setEditingId(null); }}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-gray-900 flex items-center justify-center text-white">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-700">
+                    {editingId ? `Edit ${getSingleTitle()} Record` : `Add ${getSingleTitle()} Details`}
+                  </h3>
                 </div>
-                <h3 className="text-[15px] font-black text-gray-800 tracking-tight flex items-center gap-2 uppercase">
-                  {editingId ? `Edit ${getSingleTitle()} Record` : `Add ${getSingleTitle()} Details`}
-                </h3>
               </div>
 
               <button 
                 form="assessment-form" 
                 type="submit" 
                 disabled={submitting}
-                className="bg-[#071a4a] text-white px-8 py-3 rounded-2xl text-[13px] font-black shadow-xl shadow-[#071a4a]/20 hover:bg-[#051133] hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale"
+                className="bg-[#292a2e] text-white px-8 py-2.5 rounded-lg text-sm font-bold hover:bg-[#051133] transition-all disabled:opacity-50"
               >
-                {submitting ? (
-                  <div className="flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Processing...</span>
-                  </div>
-                ) : (editingId ? 'Update' : 'Submit')}
+                {submitting ? 'Processing...' : (editingId ? 'Update' : 'Submit')}
               </button>
             </div>
 
-            <div className="p-10 bg-white overflow-y-auto max-h-[85vh] custom-scrollbar">
+            <div className="p-8 bg-slate-50/50 overflow-y-auto max-h-[85vh] custom-scrollbar">
               {errorMsg && (
-                <div className="mb-8 p-4 text-xs bg-red-50 text-red-700 border border-red-100 rounded-2xl font-bold flex items-center gap-3 animate-in shake duration-500">
-                  <AlertCircle className="w-5 h-5 flex-shrink-0" /> {errorMsg}
+                <div className="mb-6 p-3 text-xs bg-red-50 text-red-600 border border-red-100 rounded-lg font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4" /> {errorMsg}
                 </div>
               )}
 
-              <form id="assessment-form" onSubmit={handleSubmit} className="space-y-12">
+              <form id="assessment-form" onSubmit={handleSubmit} className="space-y-4">
                 
-                {/* Field Grid: Marks, Dates, Time */}
-                <div className="space-y-10">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Marks</label>
-                      <input 
-                        name="marks"
-                        type="number"
-                        step="0.01"
-                        required
-                        defaultValue={editingItem?.marks || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm text-center"
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Start Date</label>
-                      <input 
-                        name="startDate"
-                        type="date"
-                        required
-                        defaultValue={editingItem?.startDate || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">End Date</label>
-                      <input 
-                        name="endDate"
-                        type="date"
-                        required
-                        defaultValue={editingItem?.endDate || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Time</label>
-                      <input 
-                        name="time"
-                        type="time"
-                        required
-                        defaultValue={editingItem?.time || ''}
-                        className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                    {hasSeq && (
-                      <div className="space-y-3">
-                        <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Sequence No</label>
+                {editingId ? (
+                  /* EDIT VIEW: Matches Screenshot 2 */
+                  <div className="space-y-4">
+                    <div className={`bg-white p-6 rounded-xl border border-gray-100 shadow-sm grid grid-cols-1 ${hasSeq ? 'md:grid-cols-5' : 'md:grid-cols-4'} gap-4 items-end`}>
+                      {hasSeq && (
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-gray-600">{getSingleTitle()} No</label>
+                          <input 
+                            name="sequenceNo"
+                            type="number"
+                            defaultValue={editingItem?.sequenceNo || nextSeq}
+                            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all font-sans"
+                          />
+                        </div>
+                      )}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Start Date</label>
                         <input 
-                          name="sequenceNo"
-                          type="number"
-                          defaultValue={editingItem?.sequenceNo || nextSeq}
-                          className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:border-blue-400 focus:bg-white transition-all shadow-sm"
+                          name="startDate"
+                          type="date"
+                          defaultValue={editingItem?.startDate || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
                         />
                       </div>
-                    )}
-                    <div className="space-y-3">
-                      <label className="text-[11px] font-black text-gray-400 block uppercase tracking-[2px]">Show to Students</label>
-                      <div className="flex items-center gap-8 py-3.5 px-6 bg-gray-50 border border-gray-100 rounded-2xl shadow-sm h-[56px]">
-                        <label className="flex items-center gap-3 cursor-pointer group">
-                          <div className="relative flex items-center justify-center">
-                            <input 
-                              type="radio" 
-                              name="show" 
-                              checked={showToStudent} 
-                              onChange={() => setShowToStudent(true)} 
-                              className="peer h-5 w-5 cursor-pointer appearance-none rounded-full border border-gray-300 transition-all checked:border-[#071a4a] checked:border-4" 
-                            />
-                            <div className="absolute h-2.5 w-2.5 rounded-full bg-[#071a4a] opacity-0 peer-checked:opacity-100 transition-opacity"></div>
-                          </div>
-                          <span className="text-[12px] font-black text-gray-700 uppercase tracking-widest group-hover:text-[#071a4a] transition-colors">Yes</span>
-                        </label>
-                        <label className="flex items-center gap-3 cursor-pointer group">
-                          <div className="relative flex items-center justify-center">
-                            <input 
-                              type="radio" 
-                              name="show" 
-                              checked={!showToStudent} 
-                              onChange={() => setShowToStudent(false)} 
-                              className="peer h-5 w-5 cursor-pointer appearance-none rounded-full border border-gray-300 transition-all checked:border-[#071a4a] checked:border-4" 
-                            />
-                            <div className="absolute h-2.5 w-2.5 rounded-full bg-[#071a4a] opacity-0 peer-checked:opacity-100 transition-opacity"></div>
-                          </div>
-                          <span className="text-[12px] font-black text-gray-700 uppercase tracking-widest group-hover:text-[#071a4a] transition-colors">No</span>
-                        </label>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">End Date</label>
+                        <input 
+                          name="endDate"
+                          type="date"
+                          defaultValue={editingItem?.endDate || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Time</label>
+                        <input 
+                          name="time"
+                          type="time"
+                          defaultValue={editingItem?.time || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Show to Students</label>
+                        <div className="flex items-center gap-4 py-3 border border-gray-200 rounded-lg px-3">
+                          <label className="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-3.5 h-3.5 text-[#292a2e] focus:ring--[#292a2e]" />
+                            <span className="text-xs font-medium text-gray-700">Yes</span>
+                          </label>
+                          <label className="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-3.5 h-3.5 text-[#292a2e] focus:ring--[#292a2e]" />
+                            <span className="text-xs font-medium text-gray-700">No</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-6">
+                      {[
+                        { id: 'edit-file-upload', label: `${getSingleTitle()} File`, state: pendingFile, setter: handleFileSelection, uploadText: `Update ${getSingleTitle()} File` },
+                        { id: 'edit-sol-upload', label: 'Solution File', state: solFile, setter: (e: any) => e.target.files && setSolFile(e.target.files[0]), uploadText: 'Update Solution File' },
+                        { id: 'edit-best-upload', label: 'Best Solution File', state: bestFile, setter: (e: any) => e.target.files && setBestFile(e.target.files[0]), uploadText: 'Update Best Solution File' },
+                        { id: 'edit-avg-upload', label: 'Avg Solution File', state: avgFile, setter: (e: any) => e.target.files && setAvgFile(e.target.files[0]), uploadText: 'Update Avg Solution File' },
+                        { id: 'edit-worst-upload', label: 'Worst Solution File', state: worstFile, setter: (e: any) => e.target.files && setWorstFile(e.target.files[0]), uploadText: 'Update Worst Solution File' },
+                      ].map((f) => (
+                        <div key={f.id} className="space-y-2">
+                          <label className="text-sm font-medium text-gray-700">{f.label}</label>
+                          <input id={f.id} type="file" className="hidden" onChange={f.setter} />
+                          <button 
+                            type="button" 
+                            onClick={() => document.getElementById(f.id)?.click()}
+                            className="w-full py-5 px-6 border border-dashed border-gray-200 rounded-xl bg-white hover:bg-gray-50 hover:border-blue-400 transition-all flex items-center justify-center gap-3 group"
+                          >
+                             <Upload className="w-4 h-4 text-gray-400 group-hover:text-blue-500" />
+                             <span className="text-sm font-medium text-gray-600 truncate">{f.state ? f.state.name : f.uploadText}</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  /* ADD VIEW: Matches Screenshot 1 */
+                  <div className="space-y-4">
+                    <div className={`bg-white p-8 rounded-xl border border-gray-100 shadow-sm grid grid-cols-1 ${hasSeq ? 'md:grid-cols-5' : 'md:grid-cols-4'} gap-6`}>
+                      {hasSeq && (
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-gray-600">{getSingleTitle()} No</label>
+                          <input 
+                            name="sequenceNo"
+                            type="number"
+                            placeholder="Select No"
+                            defaultValue={nextSeq}
+                            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all font-sans"
+                          />
+                        </div>
+                      )}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Marks</label>
+                        <input 
+                          name="marks"
+                          type="number"
+                          step="0.01"
+                          required
+                          placeholder={type === 'QUIZ' ? '3' : '4'}
+                          defaultValue={editingItem?.marks || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Start Date</label>
+                        <input 
+                          name="startDate"
+                          type="date"
+                          required
+                          defaultValue={editingItem?.startDate || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">End Date</label>
+                        <input 
+                          name="endDate"
+                          type="date"
+                          required
+                          defaultValue={editingItem?.endDate || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-600">Time</label>
+                        <input 
+                          name="time"
+                          type="time"
+                          required
+                          defaultValue={editingItem?.time || ''}
+                          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg text-sm font-bold text-gray-800 outline-none focus:border-blue-400 transition-all"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-12 rounded-xl border border-gray-100 shadow-sm flex items-center justify-center">
+                      <div className="w-full max-w-sm">
+                        <input id="add-file-upload" type="file" className="hidden" onChange={handleFileSelection} />
+                        <button 
+                          type="button" 
+                          onClick={() => document.getElementById('add-file-upload')?.click()}
+                          className="w-full py-6 px-10 border-2 border-dashed border-gray-200 rounded-xl bg-white hover:bg-gray-50 hover:border-gray-400 transition-all flex items-center justify-center gap-4 group"
+                        >
+                           <Upload className="w-5 h-5 text-gray-800 group-hover:-translate-y-1 transition-transform" />
+                           <span className="text-[15px] font-medium text-gray-800">
+                             {pendingFile ? pendingFile.name : `Upload ${getSingleTitle()} File`}
+                           </span>
+                        </button>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
-                {/* File Upload Section */}
-                <div className="space-y-6 pt-4">
-                   <h4 className="text-[11px] font-black text-gray-400 uppercase tracking-[3px] border-b border-gray-50 pb-4">Update Documents (Optional)</h4>
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">{getSingleTitle()} File</label>
-                        <input id="edit-file-upload" type="file" className="hidden" onChange={handleFileSelection} />
-                        <button type="button" onClick={() => document.getElementById('edit-file-upload')?.click()} className="w-full py-5 px-6 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex items-center justify-between group h-[64px]">
-                           <div className="flex items-center gap-4">
-                             <div className="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-all">
-                               <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" />
-                             </div>
-                             <span className="text-[13px] font-black text-gray-700 truncate max-w-[160px]">{pendingFile ? pendingFile.name : `Question Paper`}</span>
-                           </div>
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Solution Guide</label>
-                        <input id="edit-sol-upload" type="file" className="hidden" onChange={(e) => e.target.files && setSolFile(e.target.files[0])} />
-                        <button type="button" onClick={() => document.getElementById('edit-sol-upload')?.click()} className="w-full py-5 px-6 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex items-center justify-between group h-[64px]">
-                           <div className="flex items-center gap-4">
-                             <div className="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-all">
-                               <Plus className="w-4 h-4" />
-                             </div>
-                             <span className="text-[13px] font-black text-gray-700 truncate max-w-[160px]">{solFile ? solFile.name : 'Update Solution'}</span>
-                           </div>
-                           <RefreshCw className={`w-3.5 h-3.5 ${solFile ? 'text-blue-500 animate-spin' : 'text-gray-300'} opacity-0 group-hover:opacity-100 transition-opacity`} />
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Sample (Best)</label>
-                        <input id="edit-best-upload" type="file" className="hidden" onChange={(e) => e.target.files && setBestFile(e.target.files[0])} />
-                        <button type="button" onClick={() => document.getElementById('edit-best-upload')?.click()} className="w-full py-5 px-6 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex items-center justify-between group h-[64px]">
-                           <div className="flex items-center gap-4">
-                             <div className="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-all">
-                               <Plus className="w-4 h-4" />
-                             </div>
-                             <span className="text-[13px] font-black text-gray-700 truncate max-w-[160px]">{bestFile ? bestFile.name : 'Best Sample'}</span>
-                           </div>
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Sample (Avg)</label>
-                        <input id="edit-avg-upload" type="file" className="hidden" onChange={(e) => e.target.files && setAvgFile(e.target.files[0])} />
-                        <button type="button" onClick={() => document.getElementById('edit-avg-upload')?.click()} className="w-full py-5 px-6 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex items-center justify-between group h-[64px]">
-                           <div className="flex items-center gap-4">
-                             <div className="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-all">
-                               <Plus className="w-4 h-4" />
-                             </div>
-                             <span className="text-[13px] font-black text-gray-700 truncate max-w-[160px]">{avgFile ? avgFile.name : 'Average Sample'}</span>
-                           </div>
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Sample (Worst)</label>
-                        <input id="edit-worst-upload" type="file" className="hidden" onChange={(e) => e.target.files && setWorstFile(e.target.files[0])} />
-                        <button type="button" onClick={() => document.getElementById('edit-worst-upload')?.click()} className="w-full py-5 px-6 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex items-center justify-between group h-[64px]">
-                           <div className="flex items-center gap-4">
-                             <div className="w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-all">
-                               <Plus className="w-4 h-4" />
-                             </div>
-                             <span className="text-[13px] font-black text-gray-700 truncate max-w-[160px]">{worstFile ? worstFile.name : 'Worst Sample'}</span>
-                           </div>
-                        </button>
-                      </div>
-                   </div>
-                </div>
               </form>
             </div>
             
@@ -584,7 +571,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                 form="solution-form" 
                 type="submit" 
                 disabled={submitting}
-                className="bg-[#071a4a] text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-[#050f2e] transition disabled:opacity-50 shadow-sm"
+                className="bg-[#292a2e] text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-[#18181b] transition disabled:opacity-50 shadow-sm"
               >
                 {submitting ? 'Submitting...' : 'Submit'}
               </button>
@@ -597,7 +584,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                 </div>
               )}
               
-              <form id="solution-form" onSubmit={handleSolutionSubmit} className="space-y-6">
+              <form id="solution-form" onSubmit={handleSolutionSubmit} className="space-y-4">
                 
                 <div className="bg-white min-h-[100px] border border-gray-100 shadow-sm rounded-lg flex items-center justify-center p-4">
                   {solPendingFile ? (
@@ -610,8 +597,8 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                     </div>
                   ) : (
                     <button type="button" onClick={() => document.getElementById('sol-file-upload')?.click()} className="flex items-center gap-2 px-6 py-2.5 border-2 border-dashed border-gray-300 rounded-xl hover:bg-gray-50 transition cursor-pointer group">
-                       <Upload className="w-4 h-4 text-gray-400 group-hover:text-[#071a4a] transition-colors" />
-                       <span className="text-sm font-bold text-gray-500 group-hover:text-[#071a4a] transition-colors">Select File</span>
+                       <Upload className="w-4 h-4 text-gray-400 group-hover:text-[#292a2e] transition-colors" />
+                       <span className="text-sm font-bold text-gray-500 group-hover:text-[#292a2e] transition-colors">Select File</span>
                     </button>
                   )}
                   <input id="sol-file-upload" type="file" className="hidden" onChange={handleSolutionFileSelection} />
@@ -622,11 +609,11 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                     <label className="text-[12px] font-black text-gray-600 tracking-wide">Show to Students</label>
                     <div className="flex items-center gap-12">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-4 h-4 text-[#071a4a] focus:ring-[#071a4a] cursor-pointer" />
+                        <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-4 h-4 text-[#292a2e] focus:ring-[#292a2e] cursor-pointer" />
                         <span className="text-sm font-bold text-gray-700">Yes</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-4 h-4 text-[#071a4a] focus:ring-[#071a4a] cursor-pointer" />
+                        <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-4 h-4 text-[#292a2e] focus:ring-[#292a2e] cursor-pointer" />
                         <span className="text-sm font-bold text-gray-700">No</span>
                       </label>
                     </div>

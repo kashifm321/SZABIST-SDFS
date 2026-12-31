@@ -1,5 +1,6 @@
 'use client';
 
+import { usePagination } from '@/components/ui/usePagination';
 import { useState, useTransition, useMemo, useEffect, useRef } from 'react';
 import { 
   Plus, 
@@ -435,6 +436,11 @@ export default function ManageClassesClient({
     });
   };
 
+  const filteredClassesPage = usePagination(filteredClasses, JSON.stringify(appliedFilters));
+  const filteredCoursesPage = usePagination(filteredCourses, modalSearch);
+  const filteredTeachersPage = usePagination(filteredTeachers, teacherSearch);
+  const studentsRosterPage = usePagination(studentsRoster, selectedModuleId);
+
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
@@ -450,53 +456,53 @@ export default function ManageClassesClient({
       {/* Filters Row */}
       <div className="flex flex-wrap items-end gap-3 p-3 bg-white rounded-2xl border border-gray-100 shadow-sm">
         <div className="space-y-1">
-          <label className="block text-[11px] font-black text-[#071a4a] uppercase tracking-wider pl-1">Semester Level</label>
+          <label className="block text-[11px] font-black text-[#292a2e] uppercase tracking-wider pl-1">Semester Level</label>
           <select 
             value={fLevel}
             onChange={(e) => setFLevel(e.target.value)}
-            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all cursor-pointer min-w-[90px]"
+            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all cursor-pointer min-w-[90px]"
           >
             {[1, 2, 3, 4, 5, 6, 7, 8].map(lvl => <option key={lvl} value={String(lvl)}>{lvl}</option>)}
           </select>
         </div>
         <div className="space-y-1">
-          <label className="block text-[11px] font-black text-[#071a4a] uppercase tracking-wider pl-1">Department</label>
+          <label className="block text-[11px] font-black text-[#292a2e] uppercase tracking-wider pl-1">Department</label>
           <select 
             value={fDept}
             onChange={(e) => setFDept(e.target.value)}
-            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all cursor-pointer min-w-[90px]"
+            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all cursor-pointer min-w-[90px]"
           >
             <option value="BSCS">BSCS</option>
             <option value="BSSE">BSSE</option>
           </select>
         </div>
         <div className="space-y-1">
-          <label className="block text-[11px] font-black text-[#071a4a] uppercase tracking-wider pl-1">Section</label>
+          <label className="block text-[11px] font-black text-[#292a2e] uppercase tracking-wider pl-1">Section</label>
           <select 
             value={fSection}
             onChange={(e) => setFSection(e.target.value)}
-            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all cursor-pointer min-w-[70px]"
+            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all cursor-pointer min-w-[70px]"
           >
             {['A', 'B', 'C', 'D', 'E'].map(sec => <option key={sec} value={sec}>{sec}</option>)}
           </select>
         </div>
         <div className="space-y-1">
-          <label className="block text-[11px] font-black text-[#071a4a] uppercase tracking-wider pl-1">Semester</label>
+          <label className="block text-[11px] font-black text-[#292a2e] uppercase tracking-wider pl-1">Semester</label>
           <select 
             value={fSemester}
             onChange={(e) => setFSemester(e.target.value)}
-            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all cursor-pointer min-w-[90px]"
+            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all cursor-pointer min-w-[90px]"
           >
             <option value="Spring">Spring</option>
             <option value="Fall">Fall</option>
           </select>
         </div>
         <div className="space-y-1">
-          <label className="block text-[11px] font-black text-[#071a4a] uppercase tracking-wider pl-1">Year</label>
+          <label className="block text-[11px] font-black text-[#292a2e] uppercase tracking-wider pl-1">Year</label>
           <select 
             value={fYear}
             onChange={(e) => setFYear(e.target.value)}
-            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all cursor-pointer min-w-[90px]"
+            className="h-9 px-3 bg-gray-50 border border-gray-100 rounded-lg text-xs font-bold focus:bg-white focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all cursor-pointer min-w-[90px]"
           >
             {Array.from({ length: 50 }, (_, i) => 2026 + i).map(year => (
               <option key={year} value={String(year)}>{year}</option>
@@ -506,7 +512,7 @@ export default function ManageClassesClient({
         
         <button 
           onClick={() => setAppliedFilters({ level: fLevel, dept: fDept, section: fSection, semester: fSemester, year: fYear })}
-          className="h-9 px-5 bg-[#071a4a] text-white text-xs font-bold rounded-lg shadow-md hover:bg-blue-900 transition-all active:scale-95"
+          className="h-9 px-5 bg-[#292a2e] text-white text-xs font-bold rounded-lg shadow-md hover:bg-blue-900 transition-all active:scale-95"
         >
           Apply Filter
         </button>
@@ -522,7 +528,7 @@ export default function ManageClassesClient({
         ) : (
           <div className="h-9 px-5 bg-green-50 text-green-600 text-[9px] font-black uppercase tracking-widest rounded-lg border border-green-100 flex items-center gap-2">
             <SafeIcon icon={CheckCircle2} className="w-4 h-4" />
-            Showing All
+            All classes
           </div>
         )}
 
@@ -535,7 +541,7 @@ export default function ManageClassesClient({
             setMYear(fYear);
             setShowCreateModal(true);
           }}
-          className="h-9 px-5 bg-[#071a4a] text-white text-xs font-bold rounded-lg shadow-md hover:bg-blue-900 transition-all sm:ml-auto flex items-center gap-2 active:scale-95 w-full sm:w-auto justify-center"
+          className="h-9 px-5 bg-[#292a2e] text-white text-xs font-bold rounded-lg shadow-md hover:bg-blue-900 transition-all sm:ml-auto flex items-center gap-2 active:scale-95 w-full sm:w-auto justify-center"
         >
           <SafeIcon icon={Plus} className="w-4 h-4" />
           Create Class
@@ -545,25 +551,25 @@ export default function ManageClassesClient({
       {/* Classes Table */}
       <div className="bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/50 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-separate border-spacing-0 min-w-[900px]">
+          <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
-              <tr className="bg-gray-50/50 border-b border-gray-100">
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Course ID</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest border-r border-gray-200">Course Name</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Pre-requisite</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Credit Hours</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Dept</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Lvl</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Sec</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Faculty</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-center border-r border-gray-200">Students</th>
-                <th className="px-4 py-3 text-[11px] font-black text-gray-700 uppercase tracking-widest text-right">Actions</th>
+              <tr className="bg-[#292a2e]">
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Course ID</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest border border-gray-200">Course Name</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Pre-requisite</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Credit Hours</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Dept</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Lvl</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Sec</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Faculty</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-center border border-gray-200">Students</th>
+                <th className="px-4 py-3 text-[11px] font-black text-white uppercase tracking-widest text-right border border-gray-200">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filteredClasses.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-6 py-20 text-center">
+                  <td colSpan={10} className="px-6 py-10 text-center">
                     <div className="flex flex-col items-center gap-3">
                       <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center">
                         <SafeIcon icon={Users} className="w-6 h-6 text-gray-300" />
@@ -573,42 +579,42 @@ export default function ManageClassesClient({
                   </td>
                 </tr>
               ) : (
-                filteredClasses.map((item) => (
+                filteredClassesPage.items.map((item) => (
                   <React.Fragment key={item.id}>
                     <tr 
                       className={`hover:bg-gray-50/80 transition-colors cursor-pointer ${expandedId === item.id ? 'bg-blue-50/30' : ''}`}
                       onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
                     >
-                      <td className="px-4 py-2.5 font-bold text-[#071a4a] text-[13px] text-center border-r border-gray-200">{item.courseId}</td>
-                      <td className="px-4 py-2.5 text-[13px] font-bold text-gray-800 border-r border-gray-200">{item.courseName}</td>
-                      <td className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase text-center border-r border-gray-200">{item.prerequisite}</td>
-                      <td className="px-4 py-2.5 text-center text-[13px] font-bold border-r border-gray-200">{item.creditHours}</td>
-                      <td className="px-4 py-2.5 text-center text-[13px] font-bold text-gray-500 border-r border-gray-200">{item.department}</td>
-                      <td className="px-4 py-2.5 text-center text-[13px] font-bold text-gray-500 border-r border-gray-200">{item.semesterLevel}</td>
-                      <td className="px-4 py-2.5 text-center text-[13px] font-bold text-gray-500 border-r border-gray-200">{item.section}</td>
-                      <td className="px-4 py-2.5 text-center border-r border-gray-200">
+                      <td className="px-4 py-2.5 font-bold text-[#292a2e] text-[13px] text-center border border-gray-200">{item.courseId}</td>
+                      <td className="px-4 py-2.5 text-[13px] font-bold text-gray-800 border border-gray-200">{item.courseName}</td>
+                      <td className="px-4 py-2.5 text-[10px] font-bold text-gray-400 uppercase text-center border border-gray-200">{item.prerequisite}</td>
+                      <td className="px-4 py-2.5 text-center text-[13px] font-bold border border-gray-200">{item.creditHours}</td>
+                      <td className="px-4 py-2.5 text-center text-[13px] font-bold text-gray-500 border border-gray-200">{item.department}</td>
+                      <td className="px-4 py-2.5 text-center text-[13px] font-bold text-gray-500 border border-gray-200">{item.semesterLevel}</td>
+                      <td className="px-4 py-2.5 text-center text-[13px] font-bold text-gray-500 border border-gray-200">{item.section}</td>
+                      <td className="px-4 py-2.5 text-center border border-gray-200">
                         <div className="flex flex-col items-center gap-1">
                           <button 
                             onClick={(e) => { e.stopPropagation(); setSelectedModuleId(item.id); setShowAssignModal(true); }}
                             className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all shadow-sm mx-auto ${
                               item.instructor !== 'TBD' 
                               ? 'bg-green-50 text-green-600 border border-green-100' 
-                              : 'bg-[#071a4a] text-white hover:bg-blue-900 shadow-blue-900/10'
+                              : 'bg-[#292a2e] text-white hover:bg-blue-900 shadow-blue-900/10'
                             }`}
                           >
                             {item.instructor !== 'TBD' ? 'Assigned' : 'Assign'}
                           </button>
                         </div>
                       </td>
-                      <td className="px-4 py-2.5 text-center border-r border-gray-200">
+                      <td className="px-4 py-2.5 text-center border border-gray-200">
                         <button 
                           onClick={(e) => { e.stopPropagation(); setSelectedModuleId(item.id); setShowAddStudentsModal(true); }}
-                          className="bg-[#071a4a] text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-900 transition-all shadow-sm active:scale-95"
+                          className="bg-[#292a2e] text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-900 transition-all shadow-sm active:scale-95"
                         >
                           Add
                         </button>
                       </td>
-                      <td className="px-4 py-2.5 text-right">
+                      <td className="px-4 py-2.5 text-right border border-gray-200">
                         <div className="flex gap-2 justify-end">
                           <button 
                             onClick={(e) => { 
@@ -651,7 +657,7 @@ export default function ManageClassesClient({
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                               <div className="space-y-1">
                                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Course Code</label>
-                                <p className="font-bold text-[#071a4a]">{item.courseId}</p>
+                                <p className="font-bold text-[#292a2e]">{item.courseId}</p>
                               </div>
                               <div className="space-y-1">
                                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Course Name</label>
@@ -690,13 +696,14 @@ export default function ManageClassesClient({
             </tbody>
           </table>
         </div>
+        {filteredClassesPage.controls}
       </div>
 
       {/* CREATE CLASS MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-[#071a4a]/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-[#292a2e]/20 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden animate-in zoom-in duration-200">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center text-[#071a4a]">
+            <div className="p-6 border-b border-gray-100 flex justify-between items-center text-[#292a2e]">
               <div>
                 <h2 className="text-xl font-extrabold">Create New Class</h2>
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Assign course to academic session</p>
@@ -709,70 +716,70 @@ export default function ManageClassesClient({
               </button>
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-black text-gray-400 uppercase pl-1">Level</label>
-                  <select value={mLevel} onChange={(e) => setMLevel(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all">
+                  <select value={mLevel} onChange={(e) => setMLevel(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all">
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(lvl => <option key={lvl} value={String(lvl)}>{lvl}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-black text-gray-400 uppercase pl-1">Dept</label>
-                  <select value={mDept} onChange={(e) => setMDept(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all">
+                  <select value={mDept} onChange={(e) => setMDept(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all">
                     <option value="BSCS">BSCS</option>
                     <option value="BSSE">BSSE</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-black text-gray-400 uppercase pl-1">Sec</label>
-                  <select value={mSection} onChange={(e) => setMSection(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all">
+                  <select value={mSection} onChange={(e) => setMSection(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all">
                     {['A', 'B', 'C', 'D', 'E'].map(sec => <option key={sec} value={sec}>{sec}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-black text-gray-400 uppercase pl-1">Semester</label>
-                  <select value={mSemester} onChange={(e) => setMSemester(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all">
+                  <select value={mSemester} onChange={(e) => setMSemester(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all">
                     <option value="Spring">Spring</option>
                     <option value="Fall">Fall</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-black text-gray-400 uppercase pl-1">Year</label>
-                  <select value={mYear} onChange={(e) => setMYear(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#071a4a]/10 outline-none transition-all">
+                  <select value={mYear} onChange={(e) => setMYear(e.target.value)} className="w-full h-11 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-[#292a2e]/10 outline-none transition-all">
                     {Array.from({ length: 10 }, (_, i) => 2024 + i).map(y => <option key={y} value={String(y)}>{y}</option>)}
                   </select>
                 </div>
               </div>
 
               <div className="relative group">
-                <SafeIcon icon={Search} className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#071a4a] transition-colors" />
+                <SafeIcon icon={Search} className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#292a2e] transition-colors" />
                 <input 
                   type="text" placeholder="Search curriculum courses..." value={modalSearch} onChange={(e) => setModalSearch(e.target.value)}
-                  className="w-full h-12 pl-12 pr-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                  className="w-full h-12 pl-12 pr-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                 />
               </div>
 
               <div className="border border-gray-100 rounded-2xl overflow-hidden max-h-[400px] overflow-y-auto shadow-inner">
-                <table className="w-full text-left">
-                  <thead className="bg-[#071a4a] text-white text-[10px] font-black uppercase tracking-widest sticky top-0 z-10">
+                <table className="w-full text-left border-collapse border border-gray-200">
+                  <thead className="bg-[#292a2e] text-white text-[10px] font-black uppercase tracking-widest sticky top-0 z-10">
                     <tr>
-                      <th className="px-6 py-4">Course ID</th>
-                      <th className="px-6 py-4">Course Name</th>
-                      <th className="px-6 py-4">Pre-requisite</th>
-                      <th className="px-6 py-4 text-center">Credit Hours</th>
-                      <th className="px-6 py-4 text-right">Action</th>
+                      <th className="px-6 py-4 border border-gray-200">Course ID</th>
+                      <th className="px-6 py-4 border border-gray-200">Course Name</th>
+                      <th className="px-6 py-4 border border-gray-200">Pre-requisite</th>
+                      <th className="px-6 py-4 text-center border border-gray-200">Credit Hours</th>
+                      <th className="px-6 py-4 text-right border border-gray-200">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {filteredCourses.map(course => (
+                    {filteredCoursesPage.items.map(course => (
                       <tr key={course.id} className="hover:bg-gray-50/80 transition-colors">
-                        <td className="px-6 py-4 font-bold text-[#071a4a] text-sm">{course.code}</td>
-                        <td className="px-6 py-4 text-sm text-gray-800 font-bold">{course.name}</td>
-                        <td className="px-6 py-4 text-[10px] text-gray-400 font-black uppercase">{course.prerequisite}</td>
-                        <td className="px-6 py-4 text-center text-sm font-black">{course.creditHours}</td>
-                        <td className="px-6 py-4 text-right">
-                          <button disabled={isPending} onClick={() => handleCreateClass(course)} className="px-6 py-2 bg-[#071a4a] text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-blue-900 transition-all shadow-md shadow-blue-900/10">
+                        <td className="px-6 py-4 font-bold text-[#292a2e] text-sm border border-gray-200">{course.code}</td>
+                        <td className="px-6 py-4 text-sm text-gray-800 font-bold border border-gray-200">{course.name}</td>
+                        <td className="px-6 py-4 text-[10px] text-gray-400 font-black uppercase border border-gray-200">{course.prerequisite}</td>
+                        <td className="px-6 py-4 text-center text-sm font-black border border-gray-200">{course.creditHours}</td>
+                        <td className="px-6 py-4 text-right border border-gray-200">
+                          <button disabled={isPending} onClick={() => handleCreateClass(course)} className="px-6 py-2 bg-[#292a2e] text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-blue-900 transition-all shadow-md shadow-blue-900/10">
                             Create
                           </button>
                         </td>
@@ -781,6 +788,7 @@ export default function ManageClassesClient({
                   </tbody>
                 </table>
               </div>
+              {filteredCoursesPage.controls}
             </div>
           </div>
         </div>
@@ -788,10 +796,10 @@ export default function ManageClassesClient({
 
       {/* PREMIUM FACULTY MODAL */}
       {showAssignModal && (
-        <div className="fixed inset-0 bg-[#071a4a]/60 backdrop-blur-xl z-50 flex items-center justify-center p-4 transition-all duration-500 animate-in fade-in">
-          <div className="bg-white rounded-[40px] shadow-[0_32px_64px_-16px_rgba(7,26,74,0.3)] w-full max-w-2xl overflow-hidden border border-white/20 animate-in zoom-in slide-in-from-bottom-8 duration-500">
+        <div className="fixed inset-0 bg-[#292a2e]/60 backdrop-blur-xl z-50 flex items-center justify-center p-4 transition-all duration-500 animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-[0_32px_64px_-16px_rgba(7,26,74,0.3)] w-full max-w-2xl overflow-hidden border border-white/20 animate-in zoom-in slide-in-from-bottom-8 duration-500">
             {/* Premium Header */}
-            <div className="p-10 border-b border-gray-100 bg-gradient-to-br from-[#071a4a] via-[#0a2669] to-[#071a4a] text-white relative overflow-hidden">
+            <div className="p-10 border-b border-gray-100 bg-gradient-to-br from-[#292a2e] via-[#0a2669] to-[#292a2e] text-white relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
               <div className="relative z-10 flex justify-between items-start">
                 <div>
@@ -814,27 +822,27 @@ export default function ManageClassesClient({
               </div>
             </div>
 
-            <div className="p-10 space-y-8 bg-gray-50/50">
+            <div className="p-10 space-y-5 bg-gray-50/50">
               {/* Search Section */}
               <div className="relative group">
-                <SafeIcon icon={Search} className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#071a4a] transition-all duration-300" />
+                <SafeIcon icon={Search} className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#292a2e] transition-all duration-300" />
                 <input 
                   type="text" placeholder="Search faculty by name or email..." value={teacherSearch} onChange={(e) => setTeacherSearch(e.target.value)}
-                  className="w-full h-16 pl-16 pr-8 bg-white border-2 border-transparent rounded-[24px] text-base font-bold text-gray-800 placeholder:text-gray-400 focus:border-[#071a4a]/10 focus:ring-8 focus:ring-[#071a4a]/5 outline-none transition-all shadow-xl shadow-gray-200/20"
+                  className="w-full h-16 pl-16 pr-8 bg-white border-2 border-transparent rounded-xl text-base font-bold text-gray-800 placeholder:text-gray-400 focus:border-[#292a2e]/10 focus:ring-8 focus:ring-[#292a2e]/5 outline-none transition-all shadow-xl shadow-gray-200/20"
                 />
               </div>
 
               {/* Faculty List Container */}
               <div className="max-h-[380px] overflow-y-auto pr-2 custom-scrollbar space-y-4">
                 {filteredTeachers.length === 0 ? (
-                  <div className="py-20 text-center space-y-4 bg-white rounded-3xl border-2 border-dashed border-gray-100">
+                  <div className="py-10 text-center space-y-4 bg-white rounded-3xl border-2 border-dashed border-gray-100">
                     <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto">
                       <SafeIcon icon={UserX} className="w-8 h-8 text-gray-300" />
                     </div>
                     <p className="text-sm font-black text-gray-400 uppercase tracking-widest">No faculty members found</p>
                   </div>
                 ) : (
-                  filteredTeachers.map(teacher => {
+                  filteredTeachersPage.items.map(teacher => {
                     const isAssigned = currentModule?.instructor === teacher.name;
                     return (
                       <div 
@@ -842,19 +850,19 @@ export default function ManageClassesClient({
                         className={`p-5 rounded-[28px] border-2 transition-all duration-300 flex items-center justify-between group cursor-default ${
                           isAssigned 
                           ? 'bg-blue-50/50 border-blue-200 shadow-lg shadow-blue-900/5' 
-                          : 'bg-white border-white hover:border-[#071a4a]/10 hover:shadow-2xl hover:shadow-gray-200/50'
+                          : 'bg-white border-white hover:border-[#292a2e]/10 hover:shadow-2xl hover:shadow-gray-200/50'
                         }`}
                       >
                         <div className="flex items-center gap-4">
                           <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl transition-all duration-500 ${
                             isAssigned 
                             ? 'bg-blue-600 text-white shadow-xl shadow-blue-600/20' 
-                            : 'bg-gray-50 text-[#071a4a] group-hover:bg-[#071a4a] group-hover:text-white'
+                            : 'bg-gray-50 text-[#292a2e] group-hover:bg-[#292a2e] group-hover:text-white'
                           }`}>
                             {teacher.name[0]}
                           </div>
                           <div>
-                            <h4 className="text-base font-black text-gray-800 tracking-tight group-hover:text-[#071a4a] transition-colors">{teacher.name}</h4>
+                            <h4 className="text-base font-black text-gray-800 tracking-tight group-hover:text-[#292a2e] transition-colors">{teacher.name}</h4>
                             <p className="text-xs font-bold text-gray-400">{teacher.email}</p>
                           </div>
                         </div>
@@ -885,7 +893,7 @@ export default function ManageClassesClient({
                               <button 
                                 disabled={isPending}
                                 onClick={() => handleAssignTeacher(teacher.id)}
-                                className="px-8 py-3 bg-[#071a4a] text-white text-[11px] font-black uppercase tracking-[2px] rounded-xl hover:bg-blue-600 hover:shadow-2xl hover:shadow-blue-600/20 transition-all active:scale-95 disabled:opacity-30 flex items-center gap-2"
+                                className="px-8 py-3 bg-[#292a2e] text-white text-[11px] font-black uppercase tracking-[2px] rounded-xl hover:bg-blue-600 hover:shadow-2xl hover:shadow-blue-600/20 transition-all active:scale-95 disabled:opacity-30 flex items-center gap-2"
                               >
                                 {isPending ? <SafeIcon icon={Clock} className="w-4 h-4 animate-spin" /> : <SafeIcon icon={UserCheck} className="w-4 h-4" />}
                                 Assign
@@ -898,22 +906,23 @@ export default function ManageClassesClient({
                   })
                 )}
               </div>
+              {filteredTeachersPage.controls}
             </div>
             
             {/* Subtle Footer Accent */}
-            <div className="h-2 bg-gradient-to-r from-[#071a4a] via-blue-600 to-[#071a4a]"></div>
+            <div className="h-2 bg-gradient-to-r from-[#292a2e] via-blue-600 to-[#292a2e]"></div>
           </div>
         </div>
       )}
 
       {/* ADD STUDENTS MODAL */}
       {showAddStudentsModal && (
-        <div className="fixed inset-0 bg-[#071a4a]/40 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in duration-300 border border-white/20">
+        <div className="fixed inset-0 bg-[#292a2e]/40 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in duration-300 border border-white/20">
             {/* Header */}
             <div className="p-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
               <div>
-                <h2 className="text-2xl font-black text-[#071a4a]">Add Students into Course</h2>
+                <h2 className="text-2xl font-black text-[#292a2e]">Add Students into Course</h2>
                 <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">{currentModule?.courseName}</p>
               </div>
               <button onClick={() => setShowAddStudentsModal(false)} className="w-10 h-10 flex items-center justify-center rounded-full bg-white text-gray-400 hover:text-red-500 hover:rotate-90 transition-all shadow-sm">
@@ -926,7 +935,7 @@ export default function ManageClassesClient({
               <div className="flex items-center gap-3 flex-wrap">
                 <button 
                   onClick={() => setShowNewStudentModal(true)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-[#071a4a] text-white shadow-md shadow-blue-900/10 hover:bg-blue-900 active:scale-[0.98]"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-[#292a2e] text-white shadow-md shadow-blue-900/10 hover:bg-blue-900 active:scale-[0.98]"
                 >
                   <SafeIcon icon={UserPlus} className="w-3.5 h-3.5" />
                   Add Student
@@ -947,7 +956,7 @@ export default function ManageClassesClient({
                         className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border active:scale-[0.98] ${
                           alreadyUploaded 
                             ? 'bg-emerald-500 text-white border-emerald-600 cursor-not-allowed rounded-r-none shadow-lg shadow-emerald-200' 
-                            : 'border-dashed border-gray-300 text-gray-500 hover:border-[#071a4a] hover:text-[#071a4a] hover:bg-gray-50 disabled:opacity-50 bg-white'
+                            : 'border-dashed border-gray-300 text-gray-500 hover:border-[#292a2e] hover:text-[#292a2e] hover:bg-gray-50 disabled:opacity-50 bg-white'
                         }`}
                       >
                         {alreadyUploaded && <SafeIcon icon={CheckCircle2} className="w-3.5 h-3.5" />}
@@ -1014,14 +1023,14 @@ export default function ManageClassesClient({
               {showRoster && (
                 <div className="border border-gray-100 rounded-3xl overflow-hidden shadow-sm flex flex-col max-h-[400px] animate-in slide-in-from-top-2 duration-200">
                   <div className="overflow-y-auto custom-scrollbar">
-                    <table className="w-full text-left bg-white relative">
-                      <thead className="bg-[#071a4a] text-white text-[10px] font-black uppercase tracking-[2px] sticky top-0 z-10">
+                    <table className="w-full text-left bg-white relative border-collapse border border-gray-200">
+                      <thead className="bg-[#292a2e] text-white text-[10px] font-black uppercase tracking-[2px] sticky top-0 z-10">
                         <tr>
-                          <th className="px-6 py-4">Registration No</th>
-                          <th className="px-6 py-4">Full Name</th>
-                          <th className="px-6 py-4">Email</th>
-                          <th className="px-6 py-4 text-center">Role</th>
-                          <th className="px-6 py-4 text-right">Action</th>
+                          <th className="px-6 py-4 border border-gray-200">Registration No</th>
+                          <th className="px-6 py-4 border border-gray-200">Full Name</th>
+                          <th className="px-6 py-4 border border-gray-200">Email</th>
+                          <th className="px-6 py-4 text-center border border-gray-200">Role</th>
+                          <th className="px-6 py-4 text-right border border-gray-200">Action</th>
                         </tr>
                       </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -1042,15 +1051,15 @@ export default function ManageClassesClient({
                           </td>
                         </tr>
                       ) : (
-                        studentsRoster.map(student => (
+                        studentsRosterPage.items.map(student => (
                           <tr key={student.id} className="hover:bg-gray-50 transition-colors">
-                            <td className="px-6 py-4 text-sm font-black text-[#071a4a]">{student.registrationNo}</td>
-                            <td className="px-6 py-4 text-sm font-bold text-gray-700">{student.name}</td>
-                            <td className="px-6 py-4 text-sm text-gray-400">{student.email}</td>
-                            <td className="px-6 py-4 text-center">
+                            <td className="px-6 py-4 text-sm font-black text-[#292a2e] border border-gray-200">{student.registrationNo}</td>
+                            <td className="px-6 py-4 text-sm font-bold text-gray-700 border border-gray-200">{student.name}</td>
+                            <td className="px-6 py-4 text-sm text-gray-400 border border-gray-200">{student.email}</td>
+                            <td className="px-6 py-4 text-center border border-gray-200">
                               <span className="px-3 py-1 bg-green-50 text-green-600 rounded-full text-[10px] font-black uppercase tracking-wider">Student</span>
                             </td>
-                            <td className="px-6 py-4 text-right">
+                            <td className="px-6 py-4 text-right border border-gray-200">
                               <div className="flex gap-2 justify-end">
                                 <button 
                                   onClick={() => { 
@@ -1080,6 +1089,7 @@ export default function ManageClassesClient({
                     </tbody>
                   </table>
                   </div>
+                  {studentsRosterPage.controls}
                   <div className="p-4 bg-gray-50 border-t border-gray-100 text-center">
                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-[2px]">A list of student to assign course</p>
                   </div>
@@ -1092,15 +1102,15 @@ export default function ManageClassesClient({
 
       {/* MODERN UNASSIGN CONFIRMATION DIALOG */}
       {showUnassignConfirm && (
-        <div className="fixed inset-0 bg-[#071a4a]/40 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-md overflow-hidden border border-white/20 animate-in zoom-in duration-300">
-            <div className="p-8 text-center space-y-6">
+        <div className="fixed inset-0 bg-[#292a2e]/40 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-white/20 animate-in zoom-in duration-300">
+            <div className="p-8 text-center space-y-4">
               <div className="w-20 h-20 bg-red-50 rounded-3xl flex items-center justify-center mx-auto shadow-xl shadow-red-100/50 animate-bounce">
                 <SafeIcon icon={UserX} className="w-10 h-10 text-red-500" />
               </div>
               
               <div className="space-y-2">
-                <h3 className="text-2xl font-black text-[#071a4a]">Unassign Faculty?</h3>
+                <h3 className="text-2xl font-black text-[#292a2e]">Unassign Faculty?</h3>
                 <p className="text-sm font-bold text-gray-500 leading-relaxed px-4">
                   Are you sure you want to remove <span className="text-red-500 font-black">{teacherToUnassign?.name}</span> from this academic section?
                 </p>
@@ -1128,12 +1138,12 @@ export default function ManageClassesClient({
 
       {/* ADD NEW STUDENT OVERLAY CARD */}
       {showNewStudentModal && (
-        <div className="fixed inset-0 bg-[#071a4a]/50 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden border border-white/20 animate-in slide-in-from-bottom-8 duration-500">
-            <div className="p-8 space-y-6">
+        <div className="fixed inset-0 bg-[#292a2e]/50 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-white/20 animate-in slide-in-from-bottom-8 duration-500">
+            <div className="p-8 space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <h2 className="text-2xl font-black text-[#071a4a]">Register Student</h2>
+                  <h2 className="text-2xl font-black text-[#292a2e]">Register Student</h2>
                   <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">Enroll and auto-send credentials</p>
                 </div>
                 <button onClick={() => setShowNewStudentModal(false)} className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
@@ -1152,7 +1162,7 @@ export default function ManageClassesClient({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isPending && manualRegNo && manualName && manualEmail) handleManualEnroll();
                     }}
-                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#071a4a]/20 focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#292a2e]/20 focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1165,7 +1175,7 @@ export default function ManageClassesClient({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isPending && manualRegNo && manualName && manualEmail) handleManualEnroll();
                     }}
-                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#071a4a]/20 focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#292a2e]/20 focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1178,7 +1188,7 @@ export default function ManageClassesClient({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isPending && manualRegNo && manualName && manualEmail) handleManualEnroll();
                     }}
-                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#071a4a]/20 focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#292a2e]/20 focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -1187,7 +1197,7 @@ export default function ManageClassesClient({
                 <button 
                   onClick={handleManualEnroll}
                   disabled={isPending || !manualRegNo || !manualName || !manualEmail}
-                  className="w-full h-14 bg-[#071a4a] text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-blue-900 transition-all shadow-xl shadow-blue-900/20 disabled:opacity-30 flex items-center justify-center gap-2"
+                  className="w-full h-14 bg-[#292a2e] text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-blue-900 transition-all shadow-xl shadow-stone-900/10 disabled:opacity-30 flex items-center justify-center gap-2"
                 >
                   {isPending ? 'Processing...' : 'Enroll & Email Student'}
                 </button>
@@ -1199,12 +1209,12 @@ export default function ManageClassesClient({
 
       {/* EDIT STUDENT MODAL */}
       {showEditStudentModal && studentToEdit && (
-        <div className="fixed inset-0 bg-[#071a4a]/50 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden border border-white/20 animate-in zoom-in duration-300">
-            <div className="p-8 space-y-6">
+        <div className="fixed inset-0 bg-[#292a2e]/50 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-white/20 animate-in zoom-in duration-300">
+            <div className="p-8 space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <h2 className="text-2xl font-black text-[#071a4a]">Edit Student</h2>
+                  <h2 className="text-2xl font-black text-[#292a2e]">Edit Student</h2>
                   <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1">Update student record</p>
                 </div>
                 <button onClick={() => setShowEditStudentModal(false)} className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
@@ -1222,7 +1232,7 @@ export default function ManageClassesClient({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isPending && editSName && editSEmail && editSRegNo) handleUpdateStudent();
                     }}
-                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#071a4a]/20 focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#292a2e]/20 focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1234,7 +1244,7 @@ export default function ManageClassesClient({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isPending && editSName && editSEmail && editSRegNo) handleUpdateStudent();
                     }}
-                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#071a4a]/20 focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#292a2e]/20 focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1246,7 +1256,7 @@ export default function ManageClassesClient({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isPending && editSName && editSEmail && editSRegNo) handleUpdateStudent();
                     }}
-                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#071a4a]/20 focus:ring-4 focus:ring-[#071a4a]/5 outline-none transition-all"
+                    className="w-full h-12 px-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-[#292a2e]/20 focus:ring-4 focus:ring-[#292a2e]/5 outline-none transition-all"
                   />
                 </div>
               </div>
@@ -1255,7 +1265,7 @@ export default function ManageClassesClient({
                 <button 
                   onClick={handleUpdateStudent}
                   disabled={isPending || !editSName || !editSEmail || !editSRegNo}
-                  className="w-full h-14 bg-[#071a4a] text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-blue-900 transition-all shadow-xl shadow-blue-900/20 disabled:opacity-30 flex items-center justify-center"
+                  className="w-full h-14 bg-[#292a2e] text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-blue-900 transition-all shadow-xl shadow-stone-900/10 disabled:opacity-30 flex items-center justify-center"
                 >
                   {isPending ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -1267,14 +1277,14 @@ export default function ManageClassesClient({
 
       {/* MODERN UNENROLL CONFIRMATION DIALOG */}
       {studentToUnenroll && (
-        <div className="fixed inset-0 bg-[#071a4a]/40 backdrop-blur-md z-[120] flex items-center justify-center p-4 animate-in fade-in duration-300">
+        <div className="fixed inset-0 bg-[#292a2e]/40 backdrop-blur-md z-[120] flex items-center justify-center p-4 animate-in fade-in duration-300">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-white/20 animate-in zoom-in duration-300">
             <div className="p-6 text-center space-y-5">
               <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto shadow-sm">
                 <SafeIcon icon={Trash2} className="w-6 h-6 text-red-500" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-[#071a4a]">Remove Student?</h3>
+                <h3 className="text-lg font-bold text-[#292a2e]">Remove Student?</h3>
                 <p className="text-xs font-medium text-gray-500 px-4">
                   Are you sure you want to remove <span className="text-red-500 font-bold">{studentToUnenroll.name}</span>?
                 </p>
@@ -1290,10 +1300,10 @@ export default function ManageClassesClient({
 
       {/* PREMIUM UPLOAD RESULT DIALOG */}
       {uploadResult && (
-        <div className="fixed inset-0 bg-[#071a4a]/40 backdrop-blur-md z-[150] flex items-center justify-center p-4 animate-in fade-in duration-500">
-          <div className="bg-white rounded-[32px] shadow-[0_32px_64px_-16px_rgba(7,26,74,0.3)] w-full max-w-sm overflow-hidden border border-white/20 animate-in zoom-in duration-300">
+        <div className="fixed inset-0 bg-[#292a2e]/40 backdrop-blur-md z-[150] flex items-center justify-center p-4 animate-in fade-in duration-500">
+          <div className="bg-white rounded-2xl shadow-[0_32px_64px_-16px_rgba(7,26,74,0.3)] w-full max-w-sm overflow-hidden border border-white/20 animate-in zoom-in duration-300">
             {/* Header Section */}
-            <div className={`p-6 text-center border-b border-gray-50 bg-gradient-to-br ${uploadResult.failed === 0 ? 'from-emerald-500 to-teal-600' : 'from-[#071a4a] to-blue-900'} text-white`}>
+            <div className={`p-6 text-center border-b border-gray-50 bg-gradient-to-br ${uploadResult.failed === 0 ? 'from-emerald-500 to-teal-600' : 'from-[#292a2e] to-blue-900'} text-white`}>
               <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl border border-white/10 animate-bounce">
                 {uploadResult.failed === 0 ? <SafeIcon icon={CheckCircle2} className="w-9 h-9" /> : <SafeIcon icon={AlertCircle} className="w-9 h-9" />}
               </div>
@@ -1301,7 +1311,7 @@ export default function ManageClassesClient({
               <p className="text-[10px] font-bold text-white/70 uppercase tracking-widest mt-1">Batch Processing Results</p>
             </div>
 
-            <div className="p-8 space-y-6 bg-gray-50/30">
+            <div className="p-8 space-y-4 bg-gray-50/30">
               {/* Stats Cards */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm text-center transform transition-transform hover:scale-105">
@@ -1339,7 +1349,7 @@ export default function ManageClassesClient({
                 className={`w-full h-14 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2 ${
                   uploadResult.failed === 0 
                   ? 'bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/20' 
-                  : 'bg-[#071a4a] hover:bg-blue-900 shadow-blue-900/20'
+                  : 'bg-[#292a2e] hover:bg-blue-900 shadow-stone-900/10'
                 }`}
               >
                 {uploadResult.failed === 0 ? 'Great, Got it!' : 'Acknowledged'}
@@ -1351,15 +1361,15 @@ export default function ManageClassesClient({
 
       {/* MODERN EDIT CLASS MODAL - EXTREMELY COMPACT */}
       {showEditClassModal && classToEdit && (
-        <div className="fixed inset-0 bg-[#071a4a]/20 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-300 overflow-y-auto">
+        <div className="fixed inset-0 bg-[#292a2e]/20 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-300 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm my-auto overflow-hidden border border-gray-100 animate-in zoom-in duration-200 flex flex-col max-h-[85vh]">
             <div className="px-5 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50/50 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-[#071a4a] rounded-lg items-center justify-center flex shadow-md">
+                <div className="w-8 h-8 bg-[#292a2e] rounded-lg items-center justify-center flex shadow-md">
                   <SafeIcon icon={Pencil} className="w-4 h-4 text-white" />
                 </div>
                 <div className="overflow-hidden">
-                  <h2 className="text-sm font-bold text-[#071a4a] truncate">Edit Class</h2>
+                  <h2 className="text-sm font-bold text-[#292a2e] truncate">Edit Class</h2>
                   <p className="text-[10px] font-semibold text-gray-400 uppercase truncate tracking-wider">{classToEdit.courseId}</p>
                 </div>
               </div>
@@ -1371,18 +1381,18 @@ export default function ManageClassesClient({
             <div className="p-5 space-y-3.5 overflow-y-auto custom-scrollbar">
               <div className="space-y-1">
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Class Name</label>
-                <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-3 text-sm font-bold text-[#071a4a] focus:bg-white outline-none" />
+                <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-3 text-sm font-bold text-[#292a2e] focus:bg-white outline-none" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Level</label>
-                  <select value={editLevel} onChange={(e) => setEditLevel(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#071a4a]">
+                  <select value={editLevel} onChange={(e) => setEditLevel(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#292a2e]">
                     {[1,2,3,4,5,6,7,8].map(l => <option key={l} value={String(l)}>{l}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Dept</label>
-                  <select value={editDept} onChange={(e) => setEditDept(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#071a4a]">
+                  <select value={editDept} onChange={(e) => setEditDept(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#292a2e]">
                     {['BSCS', 'BSAI', 'BBA', 'BSSE'].map(d => <option key={d} value={d}>{d}</option>)}
                   </select>
                 </div>
@@ -1390,27 +1400,27 @@ export default function ManageClassesClient({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Section</label>
-                  <select value={editSection} onChange={(e) => setEditSection(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#071a4a]">
+                  <select value={editSection} onChange={(e) => setEditSection(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#292a2e]">
                     {['A', 'B', 'C', 'D', 'E'].map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Semester</label>
-                  <select value={editSemester} onChange={(e) => setEditSemester(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#071a4a]">
+                  <select value={editSemester} onChange={(e) => setEditSemester(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-2 text-sm font-bold text-[#292a2e]">
                     {['Spring', 'Fall', 'Summer'].map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
               </div>
               <div className="space-y-1">
                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Academic Year</label>
-                <select value={editYear} onChange={(e) => setEditYear(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-3 text-sm font-bold text-[#071a4a]">
+                <select value={editYear} onChange={(e) => setEditYear(e.target.value)} className="w-full h-9 bg-gray-50 border border-gray-100 rounded-lg px-3 text-sm font-bold text-[#292a2e]">
                   {Array.from({ length: 13 }, (_, i) => 2024 + i).map(y => (
                     <option key={y} value={String(y)}>{y}</option>
                   ))}
                 </select>
               </div>
               <div className="pt-2">
-                <button onClick={handleEditClass} disabled={isPending} className="w-full h-10 bg-[#071a4a] text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-blue-900 transition-all disabled:opacity-50 shadow-md">
+                <button onClick={handleEditClass} disabled={isPending} className="w-full h-10 bg-[#292a2e] text-white text-xs font-black uppercase tracking-widest rounded-lg hover:bg-blue-900 transition-all disabled:opacity-50 shadow-md">
                   {isPending ? 'Updating...' : 'Save Changes'}
                 </button>
               </div>
@@ -1421,15 +1431,15 @@ export default function ManageClassesClient({
 
       {/* MODERN DELETE CLASS CONFIRMATION DIALOG */}
       {showDeleteClassConfirm && classToDelete && (
-        <div className="fixed inset-0 bg-[#071a4a]/20 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-300 overflow-y-auto">
+        <div className="fixed inset-0 bg-[#292a2e]/20 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-300 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[320px] my-auto overflow-hidden border border-gray-100 animate-in zoom-in duration-200">
             <div className="p-6 text-center space-y-5">
               <div className="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto shadow-sm">
                 <SafeIcon icon={Trash2} className="w-6 h-6 text-red-500" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-[#071a4a]">Delete Class?</h3>
-                <p className="text-xs font-semibold text-[#071a4a] bg-gray-50 py-1.5 rounded-lg px-2 block truncate">{classToDelete.courseName}</p>
+                <h3 className="text-lg font-bold text-[#292a2e]">Delete Class?</h3>
+                <p className="text-xs font-semibold text-[#292a2e] bg-gray-50 py-1.5 rounded-lg px-2 block truncate">{classToDelete.courseName}</p>
                 <p className="text-[9px] font-medium text-red-500">This action cannot be undone.</p>
               </div>
               <div className="flex flex-col gap-2">

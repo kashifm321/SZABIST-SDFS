@@ -18,7 +18,7 @@ export default async function StudentPage() {
   if (res.error) {
     return (
       <div className="p-8 flex items-center justify-center min-h-[60vh]">
-        <div className="bg-red-50 border border-red-100 p-8 rounded-[32px] text-center max-w-md">
+        <div className="bg-red-50 border border-red-100 p-5 rounded-2xl text-center max-w-md">
           <p className="text-red-600 font-black uppercase tracking-widest text-xs mb-2">Sync Error</p>
           <p className="text-red-900 font-bold">{res.error}</p>
         </div>

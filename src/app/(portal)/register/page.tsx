@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import RegisterForm from './components/RegisterForm';
 import prisma from '@/lib/prisma';
-import Image from 'next/image';
+
 import Link from 'next/link';
 
 type Props = {
@@ -32,33 +32,10 @@ export default async function RegisterPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden bg-slate-100">
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src="/bg_image.jpg"
-          alt="Campus Background"
-          fill
-          className="object-cover"
-          priority
-        />
-      </div>
-
-      <div className="relative z-10 w-full max-w-[420px] bg-white/95 backdrop-blur-md shadow-2xl rounded-xl p-8 sm:p-10 flex flex-col items-center">
-        {/* Brand Logo & Name */}
-        <div className="mb-8 flex flex-col items-center gap-3">
-          <Image
-            src="/images/szabist-logo.png"
-            alt="SZABIST Logo"
-            width={64}
-            height={64}
-            className="object-contain"
-          />
-          <h1 className="text-3xl font-black text-[#071a4a] tracking-tight">SZABIST</h1>
-        </div>
-
-        <div className="mb-6 text-center w-full">
-          <h2 className="text-xl font-bold text-gray-800">{displayRole} Signup</h2>
+    <>
+        <div className="mb-6">
+          <p className="portal-label">Account setup</p>
+          <h1>{displayRole} registration</h1>
           <p className="text-sm font-medium text-gray-600">
             {isBlocked ? 'Registration Locked' : 'Create your digital account'}
           </p>
@@ -89,7 +66,6 @@ export default async function RegisterPage({ searchParams }: Props) {
             Login as {displayRole} &rarr;
           </Link>
         </div>
-      </div>
-    </div>
+    </>
   );
 }
