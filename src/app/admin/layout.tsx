@@ -3,11 +3,14 @@ import DashboardShell from '@/components/layout/DashboardShell';
 import prisma from '@/lib/prisma';
 import { verifySession as verifySessionAuth } from '@/lib/auth';
 
+// Admin pages depend on the current session and live database records.
+export const dynamic = 'force-dynamic';
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   let user = { name: 'Admin User', email: 'admin@szabist-isb.edu.pk' };
+  const cookieStore = await cookies();
 
   try {
-    const cookieStore = await cookies();
     const token = cookieStore.get('session')?.value;
 
     if (token) {
