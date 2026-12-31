@@ -1,8 +1,9 @@
 'use client';
 
+import { DataSkeleton, ValueSkeleton } from '@/components/ui/DataSkeleton';
+import { notify } from '@/lib/notify';
 import { usePagination } from '@/components/ui/usePagination';
 import { useState, useTransition, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { addStudent, deleteStudent, updateStudent } from '@/app/actions/student';
 import { Search, Plus, Pencil, Trash2, X, Loader2, Eye, EyeOff, Users, BookUser, Mail, Hash, AlertTriangle } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
@@ -43,8 +44,8 @@ function AvatarBadge({ firstName, lastName, index }: { firstName: string; lastNa
   );
 }
 
-export default function ManageStudentsClient({ students }: { students: Student[] }) {
-  const router = useRouter();
+export default function ManageStudentsClient({ students, loading = false }: { loading?: boolean; students: Student[] }) {
+
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -70,12 +71,11 @@ export default function ManageStudentsClient({ students }: { students: Student[]
   const handleAdd = (formData: FormData) => {
     setErrorMsg(''); setSuccessMsg('');
     startTransition(async () => {
-      const result = await addStudent(null, formData);
+      const result = await notify(addStudent(null, formData), 'Student added.');
       if (result?.error) { setErrorMsg(result.error); }
       else {
-        setSuccessMsg('Student added successfully!');
         formRef.current?.reset();
-        setTimeout(() => { setShowModal(false); setSuccessMsg(''); router.refresh(); }, 1200);
+        setShowModal(false);
       }
     });
   };
@@ -88,11 +88,10 @@ export default function ManageStudentsClient({ students }: { students: Student[]
     const email = formData.get('email') as string;
     const registrationNumber = formData.get('registrationNumber') as string;
     startTransition(async () => {
-      const result = await updateStudent(editingStudent.id, firstName, lastName, email, registrationNumber);
+      const result = await notify(updateStudent(editingStudent.id, firstName, lastName, email, registrationNumber), 'Student updated.');
       if (result?.error) { setErrorMsg(result.error); }
       else {
-        setSuccessMsg('Student updated successfully!');
-        setTimeout(() => { setEditingStudent(null); setSuccessMsg(''); router.refresh(); }, 1200);
+        setEditingStudent(null);
       }
     });
   };
@@ -100,8 +99,9 @@ export default function ManageStudentsClient({ students }: { students: Student[]
   const handleDelete = () => {
     if (!deletingId) return;
     startTransition(async () => {
-      await deleteStudent(deletingId);
-      setDeletingId(null); setShowConfirm(false); router.refresh();
+      const result = await notify(deleteStudent(deletingId), 'Student deleted.');
+      if (!result.success) return;
+      setDeletingId(null); setShowConfirm(false);
     });
   };
 
@@ -131,7 +131,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
 
   const modalHeader = (
     <div style={{
-      background: '#292a2e',
+      background: '#071a4a',
       padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -159,7 +159,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
 
       {/* ── Hero Header ── */}
       <div style={{
-        background: '#292a2e',
+        background: '#071a4a',
         borderRadius: 12, padding: '9px 14px', marginBottom: 16,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: 16,
@@ -196,14 +196,14 @@ export default function ManageStudentsClient({ students }: { students: Student[]
           }}>
             <Users size={16} color="rgba(255,255,255,0.8)" />
             <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.9)', fontWeight: 600 }}>
-              {students.length} {students.length === 1 ? 'Student' : 'Students'}
+              {loading ? <ValueSkeleton /> : students.length} {students.length === 1 ? 'Student' : 'Students'}
             </span>
           </div>
           <button
             onClick={() => { setShowModal(true); setErrorMsg(''); setSuccessMsg(''); }}
             style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              background: '#ffffff', color: '#292a2e',
+              background: '#ffffff', color: '#071a4a',
               border: 'none', borderRadius: 12,
               padding: '10px 20px', fontSize: 13, fontWeight: 700,
               cursor: 'pointer', boxShadow: '0 2px 12px rgba(7,26,74,0.2)',
@@ -237,7 +237,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
       {/* ── Search Bar ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-          {filtered.length === students.length
+          {loading ? <ValueSkeleton /> : filtered.length === students.length
             ? `${students.length} students`
             : `${filtered.length} of ${students.length} results`}
         </p>
@@ -255,7 +255,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
               outline: 'none', background: '#fff', color: '#1e293b',
               width: 260, boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
             }}
-            onFocus={e => (e.target.style.borderColor = '#292a2e')}
+            onFocus={e => (e.target.style.borderColor = '#071a4a')}
             onBlur={e => (e.target.style.borderColor = '#e2e8f0')}
           />
           {search && (
@@ -277,7 +277,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
             <thead>
-              <tr style={{ background: '#292a2e' }}>
+              <tr style={{ background: '#071a4a' }}>
                 {['#', 'Student', 'Reg No.', 'Email', 'Role', 'Actions'].map((h, i) => (
                   <th key={h} style={{
                     padding: '9px 14px',
@@ -292,7 +292,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 ? (
+              {loading ? <tr><td colSpan={6}><DataSkeleton /></td></tr> : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ padding: '56px 20px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
@@ -303,7 +303,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                         {students.length === 0 ? 'No students added yet.' : 'No results match your search.'}
                       </p>
                       {search && (
-                        <button onClick={() => setSearch('')} style={{ fontSize: 13, color: '#292a2e', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, textDecoration: 'underline' }}>
+                        <button onClick={() => setSearch('')} style={{ fontSize: 13, color: '#071a4a', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, textDecoration: 'underline' }}>
                           Clear search
                         </button>
                       )}
@@ -366,11 +366,11 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                           style={{
                             display: 'inline-flex', alignItems: 'center', gap: 5,
                             padding: '7px 14px', borderRadius: 8, border: '1.5px solid #c7d2e7',
-                            background: '#fff', color: '#292a2e', fontSize: 12, fontWeight: 600,
+                            background: '#fff', color: '#071a4a', fontSize: 12, fontWeight: 600,
                             cursor: 'pointer', transition: 'all 0.15s',
                           }}
-                          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#292a2e'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#292a2e'; }}
-                          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#fff'; (e.currentTarget as HTMLButtonElement).style.color = '#292a2e'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#c7d2e7'; }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#071a4a'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#071a4a'; }}
+                          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#fff'; (e.currentTarget as HTMLButtonElement).style.color = '#071a4a'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#c7d2e7'; }}
                         >
                           <Pencil size={12} /> Edit
                         </button>
@@ -397,14 +397,14 @@ export default function ManageStudentsClient({ students }: { students: Student[]
             </tbody>
           </table>
         </div>
-        {page.controls ?? (
+        {!loading && (page.controls ?? (
           <p className="border-t border-stone-100 px-4 py-2 text-xs text-stone-600">{filtered.length} {filtered.length === 1 ? "record" : "records"}</p>
-        )}
+        ))}
       </div>
 
       {/* ══ Add Student Modal ══ */}
       {showModal && (
-        <div style={modalOverlay}>
+        <div role="dialog" aria-modal="true" onClick={event => { if (event.target === event.currentTarget) { setShowModal(false); } }} style={modalOverlay}>
           <div style={modalBox}>
             {modalHeader}
             <form ref={formRef} action={handleAdd} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -415,13 +415,13 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                 <div>
                   <label style={labelStyle}>First Name</label>
                   <input name="firstName" type="text" required placeholder="e.g. Ali" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                 </div>
                 <div>
                   <label style={labelStyle}>Last Name</label>
                   <input name="lastName" type="text" required placeholder="e.g. Ahmed" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                 </div>
               </div>
@@ -429,14 +429,14 @@ export default function ManageStudentsClient({ students }: { students: Student[]
               <div>
                 <label style={labelStyle}>Registration Number</label>
                 <input name="registrationNumber" type="text" required placeholder="e.g. 2021-MSCS-001" style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                   onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
               </div>
 
               <div>
                 <label style={labelStyle}>Email Address</label>
                 <input name="email" type="email" required placeholder="student@szabist-isb.edu.pk" style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                   onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
               </div>
 
@@ -447,7 +447,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                 <div style={{ position: 'relative' }}>
                   <input name="password" type={showPassword ? 'text' : 'password'} required minLength={6}
                     placeholder="Min. 6 characters" style={{ ...inputStyle, paddingRight: 42 }}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                   <button type="button" tabIndex={-1} onClick={() => setShowPassword(!showPassword)}
                     style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}>
@@ -467,7 +467,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                   style={{
                     flex: 1, padding: '11px', borderRadius: 10, border: 'none',
                     fontSize: 13, fontWeight: 700, color: '#fff',
-                    background: isPending ? '#c7d2e7' : '#292a2e',
+                    background: isPending ? '#c7d2e7' : '#071a4a',
                     cursor: isPending ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}>
@@ -481,10 +481,10 @@ export default function ManageStudentsClient({ students }: { students: Student[]
 
       {/* ══ Edit Student Modal ══ */}
       {editingStudent && (
-        <div style={modalOverlay}>
+        <div role="dialog" aria-modal="true" onClick={event => { if (event.target === event.currentTarget) { setEditingStudent(null); } }} style={modalOverlay}>
           <div style={modalBox}>
             <div style={{
-              background: '#292a2e',
+              background: '#071a4a',
               padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -510,13 +510,13 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                 <div>
                   <label style={labelStyle}>First Name</label>
                   <input name="firstName" type="text" required defaultValue={editingStudent.firstName} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                 </div>
                 <div>
                   <label style={labelStyle}>Last Name</label>
                   <input name="lastName" type="text" required defaultValue={editingStudent.lastName} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                 </div>
               </div>
@@ -524,14 +524,14 @@ export default function ManageStudentsClient({ students }: { students: Student[]
               <div>
                 <label style={labelStyle}>Registration Number</label>
                 <input name="registrationNumber" type="text" required defaultValue={editingStudent.registrationNumber} style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                   onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
               </div>
 
               <div>
                 <label style={labelStyle}>Email Address</label>
                 <input name="email" type="email" required defaultValue={editingStudent.email} style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                   onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
               </div>
 
@@ -546,7 +546,7 @@ export default function ManageStudentsClient({ students }: { students: Student[]
                   style={{
                     flex: 1, padding: '11px', borderRadius: 10, border: 'none',
                     fontSize: 13, fontWeight: 700, color: '#fff',
-                    background: isPending ? '#c7d2e7' : '#292a2e',
+                    background: isPending ? '#c7d2e7' : '#071a4a',
                     cursor: isPending ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}>

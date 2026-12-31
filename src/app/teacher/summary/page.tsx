@@ -1,5 +1,6 @@
 'use client';
 
+import { DataSkeleton } from '@/components/ui/DataSkeleton';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
 import { useDashboard } from '@/components/layout/DashboardContext';
@@ -37,13 +38,6 @@ export default function SummaryPage() {
     return <CoursePrompt role="teacher">Please select a course from the Dashboard to view the summary.</CoursePrompt>;
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#292a2e]" />
-      </div>
-    );
-  }
 
   const module = data?.module;
   const assessments = data?.assessments || [];
@@ -58,10 +52,10 @@ export default function SummaryPage() {
     const items = Array.from({ length: count }, (_, i) => i + 1);
     return (
       <div className="space-y-4">
-        <h3 className="text-lg font-black text-[#292a2e] text-center mt-12 mb-6 italic">Official {title}</h3>
+        <h3 className="text-lg font-black text-[#071a4a] text-center mt-12 mb-6 italic">Official {title}</h3>
         <div className="overflow-hidden bg-white border border-gray-200 rounded-xl shadow-sm">
           <table className="w-full text-sm text-center border-collapse">
-            <thead className="bg-[#292a2e] text-white">
+            <thead className="bg-[#071a4a] text-white">
               <tr className="bg-white text-white font-bold uppercase text-[10px] tracking-widest border-b border-gray-100">
                 <th className="py-4 px-3 border-r border-gray-100">{title.slice(0, -1)} No</th>
                 <th className="py-4 px-3 border-r border-gray-100">{title.slice(0, -1)} File</th>
@@ -96,10 +90,10 @@ export default function SummaryPage() {
     const assessment = assessments.find((a: any) => a.type === type);
     return (
       <div className="space-y-4">
-        <h3 className="text-lg font-black text-[#292a2e] text-center mt-12 mb-6 italic">Official {title}</h3>
+        <h3 className="text-lg font-black text-[#071a4a] text-center mt-12 mb-6 italic">Official {title}</h3>
         <div className="overflow-hidden bg-white border border-gray-200 rounded-xl shadow-sm">
           <table className="w-full text-sm text-center border-collapse">
-            <thead className="bg-[#292a2e] text-white">
+            <thead className="bg-[#071a4a] text-white">
               <tr className="bg-white text-white font-bold uppercase text-[10px] tracking-widest border-b border-gray-100">
                 <th className="py-4 px-3 border-r border-gray-100">File Type</th>
                 <th className="py-4 px-3 border-r border-gray-100">Question Paper</th>
@@ -129,7 +123,7 @@ export default function SummaryPage() {
     <div className="p-4 max-w-6xl mx-auto space-y-4 animate-in fade-in duration-700">
       
       {/* Premium Headerpattern */}
-      <div className="bg-[#292a2e] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
+      <div className="bg-[#071a4a] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-blue-400/20 transition-all duration-700"></div>
         <div className="relative z-10 flex items-center justify-center">
            <div className="text-center">
@@ -138,9 +132,10 @@ export default function SummaryPage() {
            </div>
         </div>
       </div>
+      {loading ? <DataSkeleton /> : <>
       <div className="overflow-hidden bg-white border border-gray-200 rounded-xl shadow-sm">
         <table className="w-full text-sm text-center border-collapse">
-          <thead className="bg-[#292a2e] text-white">
+          <thead className="bg-[#071a4a] text-white">
             <tr className="bg-white text-white font-bold uppercase text-[10px] tracking-widest border-b border-gray-100">
               <th className="py-4 px-3 border-r border-gray-100 w-1/5">Course Outline</th>
               <th className="py-4 px-3 border-r border-gray-100 w-1/5">Registered Students</th>
@@ -169,6 +164,7 @@ export default function SummaryPage() {
         {renderSingleAssessmentTable('Final Term', 'FINAL_TERM')}
       </div>
 
+      </>}
       <div className="pt-12 text-center text-[10px] font-black text-white uppercase tracking-[8px]">
         Official Academic Status Dashboard
       </div>

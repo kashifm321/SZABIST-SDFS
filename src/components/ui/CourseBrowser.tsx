@@ -1,5 +1,6 @@
 'use client';
 
+import { DataSkeleton } from './DataSkeleton';
 import { usePagination } from '@/components/ui/usePagination';
 import { useState } from 'react';
 import { BookOpen, Check, Search } from 'lucide-react';
@@ -17,7 +18,7 @@ export interface CourseItem {
   lab?: string;
 }
 
-export default function CourseBrowser({ courses, faculty = false }: { courses: CourseItem[]; faculty?: boolean }) {
+export default function CourseBrowser({ courses, faculty = false, loading = false }: { loading?: boolean; courses: CourseItem[]; faculty?: boolean }) {
   const { selectedModuleId, setSelectedModuleId, setSelectedModuleName } = useDashboard();
   const [query, setQuery] = useState('');
   const active = courses.find(course => course.id === selectedModuleId);
@@ -33,7 +34,7 @@ export default function CourseBrowser({ courses, faculty = false }: { courses: C
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1>{faculty ? 'Teaching assignments' : 'My courses'}</h1>
-          <p className="text-sm mt-2 text-stone-600" aria-live="polite">
+          <p className="text-sm mt-2 text-slate-600" aria-live="polite">
             {active ? `Selected course · ${active.name} · Section ${active.section}` :
               faculty ? 'Select a class to manage materials and assessments.' : 'Select a course to view its materials and assignments.'}
           </p>
@@ -51,18 +52,18 @@ export default function CourseBrowser({ courses, faculty = false }: { courses: C
         {page.items.map(course => {
           const selected = selectedModuleId === course.id;
           return (
-            <article key={course.id} className={`surface p-4 flex flex-col gap-3 ${selected ? 'outline-2 outline-amber-400' : ''}`}>
+            <article key={course.id} className={`surface p-4 flex flex-col gap-3 ${selected ? 'outline-2 outline-blue-400' : ''}`}>
               <div className="flex items-center justify-between gap-3">
-                <span className="rounded-lg text-amber-900 bg-amber-50 text-xs font-bold py-1.5 px-2.5">{course.courseId}</span>
+                <span className="rounded-lg text-blue-900 bg-blue-50 text-xs font-bold py-1.5 px-2.5">{course.courseId}</span>
                 <span className="text-xs text-slate-600">{course.semester}</span>
               </div>
               <div className="flex-1">
-                <h2 className="text-base font-semibold leading-snug text-[#292a2e] break-words">{course.name}</h2>
+                <h2 className="text-base font-semibold leading-snug text-[#071a4a] break-words">{course.name}</h2>
                 <p className="text-sm text-slate-600 mt-1">{faculty ? course.department : course.teacherName}</p>
               </div>
               <p className="text-sm text-slate-600">Section {course.section} · Level {course.semesterLevel}{course.lab && ` · Lab: ${course.lab}`}</p>
               <button type="button" aria-pressed={selected} aria-label={`${faculty && selected ? "Deselect" : "Select"} ${course.name}, section ${course.section}`}
-                className={`flex justify-center items-center gap-2 py-2.5 rounded-lg font-semibold text-sm transition-colors ${selected ? 'bg-amber-100 text-amber-950' : 'bg-zinc-800 hover:bg-zinc-700 text-white'}`}
+                className={`flex justify-center items-center gap-2 py-2.5 rounded-lg font-semibold text-sm transition-colors ${selected ? 'bg-blue-100 text-blue-950' : 'bg-[#071a4a] hover:bg-[#103677] text-white'}`}
                 onClick={() => {
                   const clear = faculty && selected;
                   setSelectedModuleId(clear ? null : course.id);
@@ -75,11 +76,12 @@ export default function CourseBrowser({ courses, faculty = false }: { courses: C
         })}
       </div>
       {page.controls}
-      {!filtered.length && (
+      {loading && <DataSkeleton />}
+      {!loading && !filtered.length && (
         <div className="surface p-10 text-center">
-          <BookOpen className="mx-auto mb-4 text-amber-900" size={32} />
-          <h2 className="text-lg font-semibold text-[#292a2e]">{courses.length ? 'No matching courses' : faculty ? 'No classes assigned yet' : 'No courses yet'}</h2>
-          {courses.length ? <button onClick={() => setQuery('')} className="mt-2 text-sm text-amber-900 underline">Clear search</button> :
+          <BookOpen className="mx-auto mb-4 text-blue-900" size={32} />
+          <h2 className="text-lg font-semibold text-[#071a4a]">{courses.length ? 'No matching courses' : faculty ? 'No classes assigned yet' : 'No courses yet'}</h2>
+          {courses.length ? <button onClick={() => setQuery('')} className="mt-2 text-sm text-blue-900 underline">Clear search</button> :
             <p className="mt-2 text-sm text-slate-600">{faculty ? 'Your assigned classes will appear here.' : 'Your courses will appear here after enrollment.'}</p>}
         </div>
       )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { DataSkeleton } from '@/components/ui/DataSkeleton';
 import { usePagination } from '@/components/ui/usePagination';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
@@ -20,7 +21,7 @@ import {
 export default function AnnouncementsStudentClient() {
   const { selectedModuleId, setHeaderExtra } = useDashboard();
   const [announcements, setAnnouncements] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export default function AnnouncementsStudentClient() {
     <div className="max-w-4xl mx-auto space-y-4 animate-in fade-in duration-700">
       
       {/* Mini Header */}
-      <div className="bg-[#292a2e] p-4 sm:p-5 rounded-2xl shadow-xl shadow-blue-900/10 relative overflow-hidden flex items-center justify-between border border-blue-400/10">
+      <div className="bg-[#071a4a] p-4 sm:p-5 rounded-2xl shadow-xl shadow-blue-900/10 relative overflow-hidden flex items-center justify-between border border-blue-400/10">
         <div className="relative z-10 flex items-center gap-3">
            <div className="w-10 h-10 bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl flex items-center justify-center shadow-lg">
              <Bell className="w-5 h-5 text-white" />
@@ -88,12 +89,7 @@ export default function AnnouncementsStudentClient() {
       </div>
 
       <div className="space-y-3">
-        {loading ? (
-           <div className="py-16 flex flex-col items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-[#292a2e] opacity-20 mb-3" />
-              <p className="text-[9px] font-black uppercase tracking-[4px] text-gray-400">Syncing Feed</p>
-           </div>
-        ) : announcements.length === 0 ? (
+        {loading ? <DataSkeleton /> : announcements.length === 0 ? (
            <div className="py-16 flex flex-col items-center justify-center border-2 border-dashed border-gray-100 rounded-xl opacity-20">
               <Inbox className="w-10 h-10" />
               <p className="text-[10px] font-black uppercase tracking-[4px] mt-3">Zero broadcasts found</p>
@@ -109,11 +105,11 @@ export default function AnnouncementsStudentClient() {
                  className="p-3.5 cursor-pointer flex items-center justify-between group"
                 >
                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${expandedId === ann.id ? 'bg-[#292a2e] text-white' : 'bg-gray-50 text-gray-400'}`}>
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${expandedId === ann.id ? 'bg-[#071a4a] text-white' : 'bg-gray-50 text-gray-400'}`}>
                          <MessageSquare className="w-3.5 h-3.5" />
                       </div>
                       <div className="flex flex-col">
-                         <h4 className="text-[13px] font-black text-[#292a2e] tracking-tight leading-tight uppercase truncate max-w-[200px] sm:max-w-md">{ann.title}</h4>
+                         <h4 className="text-[13px] font-black text-[#071a4a] tracking-tight leading-tight uppercase truncate max-w-[200px] sm:max-w-md">{ann.title}</h4>
                          <div className="flex items-center gap-2.5 mt-1 text-[11px] font-black text-gray-400 uppercase tracking-widest leading-none">
                             <span className="flex items-center gap-1"><Calendar className="w-2 h-2" /> {ann.date}</span>
                             <div className="w-1 h-1 bg-gray-200 rounded-full"></div>
@@ -121,7 +117,7 @@ export default function AnnouncementsStudentClient() {
                          </div>
                       </div>
                    </div>
-                   <div className={`w-7 h-7 rounded-md bg-gray-50 flex items-center justify-center text-[#292a2e] transition-all duration-300 ${expandedId === ann.id ? 'rotate-180 bg-[#292a2e] text-white shadow-md' : 'group-hover:bg-[#292a2e] group-hover:text-white'}`}>
+                   <div className={`w-7 h-7 rounded-md bg-gray-50 flex items-center justify-center text-[#071a4a] transition-all duration-300 ${expandedId === ann.id ? 'rotate-180 bg-[#071a4a] text-white shadow-md' : 'group-hover:bg-[#071a4a] group-hover:text-white'}`}>
                       <ChevronDown className="w-3.5 h-3.5 font-black" />
                    </div>
                 </div>

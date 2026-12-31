@@ -1,5 +1,7 @@
 'use client';
 
+import { toast } from 'sonner';
+import { notify } from '@/lib/notify';
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { registerUser } from '@/app/actions/auth';
@@ -18,16 +20,15 @@ export default function RegisterForm({ targetRole }: { targetRole: string }) {
     const confirmPassword = formData.get('confirmPassword') as string;
 
     if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match.');
+      toast.error('Passwords do not match.');
       return;
     }
 
     formData.append('targetRole', targetRole);
     
     startTransition(async () => {
-      // Simulate slight delay for professional feel
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const result = await registerUser(null, formData);
+
+      const result = await notify(registerUser(null, formData), 'Account created.');
 
       if (result?.error) {
         setErrorMsg(result.error);

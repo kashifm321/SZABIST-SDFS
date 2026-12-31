@@ -1,5 +1,8 @@
 'use client';
 
+import { toast } from 'sonner';
+import { DataSkeleton } from '@/components/ui/DataSkeleton';
+import { notify } from '@/lib/notify';
 import { usePagination } from '@/components/ui/usePagination';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
@@ -31,7 +34,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [assessmentInfo, setAssessmentInfo] = useState<any>(null);
   
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [submittingGrade, setSubmittingGrade] = useState<number | null>(null);
   const [marksState, setMarksState] = useState<Record<number, string>>({});
   
@@ -78,23 +81,23 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
     const marks = parseFloat(marksState[studentId]);
     
     if (isNaN(marks)) {
-      setErrorMsg('Please enter valid marks.');
+      toast.error('Please enter valid marks.');
       return;
     }
 
     if (marks > assessmentInfo.totalMarks) {
-      setErrorMsg(`Marks cannot exceed total marks (${assessmentInfo.totalMarks}).`);
+      toast.error(`Marks cannot exceed total marks (${assessmentInfo.totalMarks}).`);
       return;
     }
 
     setSubmittingGrade(studentId);
     setErrorMsg('');
     
-    const res = await gradeSubmission({
+    const res = await notify(gradeSubmission({
       studentId,
       assessmentId: selectedAssessmentId,
       marks
-    });
+    }), 'Grade saved.');
 
     if (res.success) {
       setSuccessMsg(`Marks updated for student.`);
@@ -120,7 +123,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
   if (!selectedAssessmentId) {
     return (
       <div className="max-w-4xl mx-auto space-y-4">
-        <div className="bg-[#292a2e] p-5 rounded-2xl text-white flex items-center justify-between border border-blue-400/20 shadow-xl shadow-blue-900/10">
+        <div className="bg-[#071a4a] p-5 rounded-2xl text-white flex items-center justify-between border border-blue-400/20 shadow-xl shadow-blue-900/10">
            <div>
              <h2 className="text-2xl font-black italic uppercase tracking-tight">Select {type} <span className="text-blue-400">Submission</span></h2>
              <p className="text-stone-300 text-[10px] font-black uppercase tracking-[2px] mt-2">Choose an active resource to begin terminal marking.</p>
@@ -128,9 +131,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
            <Users className="w-12 h-12 text-blue-400/20" />
         </div>
 
-        {loading ? (
-           <div className="py-10 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-[#292a2e]/20" /></div>
-        ) : assessments.length === 0 ? (
+        {loading ? <DataSkeleton /> : assessments.length === 0 ? (
            <div className="py-10 text-center bg-white border border-dashed rounded-2xl border-gray-100">
              <p className="text-[11px] font-black uppercase tracking-widest text-stone-600">No assigned {type.toLowerCase()}s found for this course.</p>
            </div>
@@ -143,16 +144,16 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
                 className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all text-left flex items-center justify-between group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-stone-700 group-hover:bg-[#292a2e] group-hover:text-white transition-all">
+                  <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-stone-700 group-hover:bg-[#071a4a] group-hover:text-white transition-all">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-black text-[#292a2e] tracking-tight uppercase leading-none">{item.title || `${type} ${item.sequenceNo || ''}`}</h4>
+                    <h4 className="text-sm font-black text-[#071a4a] tracking-tight uppercase leading-none">{item.title || `${type} ${item.sequenceNo || ''}`}</h4>
                     <span className="text-[11px] font-black text-white uppercase tracking-widest mt-1 block">Due: {item.endDate}</span>
                   </div>
                 </div>
                 <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
-                   <ChevronLeft className="w-4 h-4 text-[#292a2e] rotate-180" />
+                   <ChevronLeft className="w-4 h-4 text-[#071a4a] rotate-180" />
                 </div>
               </button>
             ))}
@@ -172,13 +173,13 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
         <div className="flex items-center gap-4">
           <button 
             onClick={() => setSelectedAssessmentId(null)}
-            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#292a2e] hover:bg-gray-50 px-3 py-1.5 rounded-lg transition-all"
+            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#071a4a] hover:bg-gray-50 px-3 py-1.5 rounded-lg transition-all"
           >
             <ChevronLeft className="w-3.5 h-3.5" /> Back
           </button>
           <div className="h-5 w-[1px] bg-gray-200 hidden md:block"></div>
           <div>
-            <h2 className="text-base font-black text-[#292a2e] uppercase tracking-tight italic">Marking: <span className="text-blue-600">"{assessmentInfo?.title}"</span></h2>
+            <h2 className="text-base font-black text-[#071a4a] uppercase tracking-tight italic">Marking: <span className="text-blue-600">"{assessmentInfo?.title}"</span></h2>
             <div className="flex items-center gap-2.5 mt-0.5">
                <span className="text-[9px] font-black uppercase tracking-widest text-emerald-500 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 leading-none">Live Marking</span>
                <span className="text-[9px] font-black uppercase tracking-widest text-white leading-none">Max: {assessmentInfo?.totalMarks}</span>
@@ -198,7 +199,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
       <div className="bg-white border border-gray-100 rounded-2xl shadow-xl shadow-blue-900/5 overflow-hidden">
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full text-left border-separate border-spacing-0">
-             <thead className="bg-[#292a2e] text-white">
+             <thead className="bg-[#071a4a] text-white">
                <tr className="uppercase tracking-[2px] text-[11px] font-black text-white bg-gray-50/50">
                  <th className="py-3 px-6 border-b border-gray-100">Registration No</th>
                  <th className="py-3 px-6 border-b border-gray-100">Full Name</th>
@@ -212,7 +213,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
               {submissionsPage.items.map((sub) => (
                  <tr key={sub.studentId} className="group hover:bg-blue-50/20 transition-all duration-300">
                    <td className="py-3 px-6">
-                      <span className="text-xs font-black text-[#292a2e] uppercase tracking-tight">{sub.regNo}</span>
+                      <span className="text-xs font-black text-[#071a4a] uppercase tracking-tight">{sub.regNo}</span>
                    </td>
                    <td className="py-3 px-6">
                       <div className="flex items-center gap-2">
@@ -226,7 +227,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
                       {sub.fileUrl ? (
                          <button 
                            onClick={() => setViewUrl(sub.fileUrl)}
-                           className="w-8 h-8 rounded-lg bg-[#292a2e] text-white flex items-center justify-center shadow-lg shadow-blue-900/10 hover:scale-110 transition-all mx-auto"
+                           className="w-8 h-8 rounded-lg bg-[#071a4a] text-white flex items-center justify-center shadow-lg shadow-blue-900/10 hover:scale-110 transition-all mx-auto"
                          >
                            <Eye className="w-3.5 h-3.5" />
                          </button>
@@ -239,7 +240,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
                           <a 
                            href={sub.fileUrl} 
                            download
-                           className="w-8 h-8 rounded-lg bg-gray-50 text-[#292a2e] hover:bg-green-500 hover:text-white flex items-center justify-center transition-all mx-auto shadow-sm"
+                           className="w-8 h-8 rounded-lg bg-gray-50 text-[#071a4a] hover:bg-green-500 hover:text-white flex items-center justify-center transition-all mx-auto shadow-sm"
                          >
                            <Download className="w-3.5 h-3.5" />
                          </a>
@@ -254,7 +255,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
                        placeholder="0.0"
                        value={marksState[sub.studentId] || ''}
                        onChange={(e) => setMarksState(prev => ({ ...prev, [sub.studentId]: e.target.value }))}
-                       className="w-16 px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-center text-xs font-black text-[#292a2e] outline-none focus:border-blue-400 focus:bg-white transition-all"
+                       className="w-16 px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-center text-xs font-black text-[#071a4a] outline-none focus:border-blue-400 focus:bg-white transition-all"
                       />
                    </td>
                    <td className="py-3 px-6 text-right">
@@ -262,7 +263,7 @@ export default function SubmissionsTeacherClient({ type }: SubmissionsTeacherCli
                        onClick={() => handleGrade(sub.studentId)}
                        disabled={submittingGrade === sub.studentId || marksState[sub.studentId] === ''}
                        className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all shadow-md active:scale-95 disabled:opacity-30 flex items-center gap-1.5 ml-auto
-                         ${sub.status === 'Submitted' ? 'bg-emerald-500 text-white' : 'bg-[#292a2e] text-white shadow-blue-900/10'}`}
+                         ${sub.status === 'Submitted' ? 'bg-emerald-500 text-white' : 'bg-[#071a4a] text-white shadow-blue-900/10'}`}
                       >
                        {submittingGrade === sub.studentId ? (
                          <Loader2 className="w-3 h-3 animate-spin" />

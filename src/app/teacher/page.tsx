@@ -1,8 +1,18 @@
+import { Suspense } from 'react';
+import CourseBrowser from '@/components/ui/CourseBrowser';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import TeacherDashboardClient from './components/TeacherDashboardClient';
 
-export default async function TeacherDashboard() {
+export default function TeacherDashboard() {
+  return (
+    <Suspense fallback={<CourseBrowser loading faculty courses={[]} />}>
+      <CourseData />
+    </Suspense>
+  );
+}
+
+async function CourseData() {
   const cookieStore = await cookies();
   const token = cookieStore.get('session')?.value;
   

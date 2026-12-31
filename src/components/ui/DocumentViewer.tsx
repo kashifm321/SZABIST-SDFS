@@ -31,7 +31,7 @@ export default function DocumentViewer({ url, onClose }: DocumentViewerProps) {
           </button>
         </div>
       </div>
-      <div className="flex-1 w-full p-4 overflow-hidden flex flex-col items-center justify-center relative">
+      <div onClick={e => { if (e.target === e.currentTarget) onClose(); }} className="flex-1 w-full p-4 overflow-hidden flex flex-col items-center justify-center relative">
         <div className="absolute inset-0 flex items-center justify-center -z-10">
           <span className="text-white/20 font-bold tracking-widest uppercase animate-pulse">
             Syncing Document...

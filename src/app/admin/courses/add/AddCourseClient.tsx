@@ -1,8 +1,9 @@
 'use client';
 
+import { DataSkeleton, ValueSkeleton } from '@/components/ui/DataSkeleton';
+import { notify } from '@/lib/notify';
 import { usePagination } from '@/components/ui/usePagination';
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { addCourse, updateCourse, deleteCourse } from '@/app/actions/course';
 import { Search, Plus, Pencil, Trash2, X, BookOpen, Clock, Loader2 } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
@@ -15,8 +16,8 @@ type Course = {
   creditHours: number;
 };
 
-export default function AddCourseClient({ initialCourses }: { initialCourses: Course[] }) {
-  const router = useRouter();
+export default function AddCourseClient({ initialCourses, loading = false }: { loading?: boolean; initialCourses: Course[] }) {
+
   const [courses, setCourses] = useState(initialCourses);
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -38,11 +39,10 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
   const handleAdd = (formData: FormData) => {
     setErrorMsg(''); setSuccessMsg('');
     startTransition(async () => {
-      const result = await addCourse(null, formData);
+      const result = await notify(addCourse(null, formData), 'Course added.');
       if (result?.error) { setErrorMsg(result.error); }
       else {
-        setSuccessMsg('Course registered successfully!');
-        setTimeout(() => { setShowModal(false); setSuccessMsg(''); router.refresh(); }, 1200);
+        setShowModal(false);
       }
     });
   };
@@ -51,11 +51,10 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
     if (!editingCourse) return;
     setErrorMsg(''); setSuccessMsg('');
     startTransition(async () => {
-      const result = await updateCourse(editingCourse.id, formData);
+      const result = await notify(updateCourse(editingCourse.id, formData), 'Course updated.');
       if (result?.error) { setErrorMsg(result.error); }
       else {
-        setSuccessMsg('Course updated successfully!');
-        setTimeout(() => { setEditingCourse(null); setSuccessMsg(''); router.refresh(); }, 1200);
+        setEditingCourse(null);
       }
     });
   };
@@ -63,9 +62,9 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
   const handleDelete = () => {
     if (!deletingId) return;
     startTransition(async () => {
-      const result = await deleteCourse(deletingId);
-      if (result?.error) alert(result.error);
-      setDeletingId(null); setShowConfirm(false); router.refresh();
+      const result = await notify(deleteCourse(deletingId), 'Course deleted.');
+      if (result.error) return;
+      setDeletingId(null); setShowConfirm(false);
     });
   };
 
@@ -86,7 +85,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
 
       {/* ── Hero Header ── */}
       <div style={{
-        background: '#292a2e',
+        background: '#071a4a',
         borderRadius: 12, padding: '9px 14px', marginBottom: 16,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: 14,
@@ -110,14 +109,14 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
           <div style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 12, padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
             <BookOpen size={15} color="rgba(255,255,255,0.8)" />
             <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.9)', fontWeight: 600 }}>
-              {initialCourses.length} {initialCourses.length === 1 ? 'Course' : 'Courses'}
+              {loading ? <ValueSkeleton /> : initialCourses.length} {initialCourses.length === 1 ? 'Course' : 'Courses'}
             </span>
           </div>
           <button
             onClick={() => setShowModal(true)}
             style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              background: '#ffffff', color: '#292a2e', border: 'none', borderRadius: 12,
+              background: '#ffffff', color: '#071a4a', border: 'none', borderRadius: 12,
               padding: '10px 20px', fontSize: 13, fontWeight: 700,
               cursor: 'pointer', boxShadow: '0 2px 12px rgba(7,26,74,0.2)',
               transition: 'transform 0.15s, box-shadow 0.15s', whiteSpace: 'nowrap',
@@ -133,7 +132,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
       {/* ── Search Bar ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-          {filtered.length === initialCourses.length
+          {loading ? <ValueSkeleton /> : filtered.length === initialCourses.length
             ? `${initialCourses.length} courses`
             : `${filtered.length} of ${initialCourses.length} results`}
         </p>
@@ -151,7 +150,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
               outline: 'none', background: '#fff', color: '#1e293b',
               width: 240, boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
             }}
-            onFocus={e => (e.target.style.borderColor = '#292a2e')}
+            onFocus={e => (e.target.style.borderColor = '#071a4a')}
             onBlur={e => (e.target.style.borderColor = '#e2e8f0')}
           />
           {search && (
@@ -168,7 +167,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
             <thead>
-              <tr style={{ background: '#292a2e' }}>
+              <tr style={{ background: '#071a4a' }}>
                 {[
                   { label: 'Course Code', align: 'center' },
                   { label: 'Course Name', align: 'left' },
@@ -189,7 +188,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 ? (
+              {loading ? <tr><td colSpan={5}><DataSkeleton /></td></tr> : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={5} style={{ padding: '56px 20px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
@@ -211,7 +210,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
                       <span style={{
                         display: 'inline-block', padding: '4px 12px', borderRadius: 8,
                         background: 'linear-gradient(135deg, #e8edf7, #dde4f0)',
-                        color: '#292a2e', fontSize: 12, fontWeight: 700,
+                        color: '#071a4a', fontSize: 12, fontWeight: 700,
                         border: '1px solid #c7d2e7', letterSpacing: '0.04em',
                       }}>
                         {course.code}
@@ -242,11 +241,11 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
                           style={{
                             display: 'inline-flex', alignItems: 'center', gap: 5,
                             padding: '7px 14px', borderRadius: 8, border: '1.5px solid #c7d2e7',
-                            background: '#fff', color: '#292a2e', fontSize: 12, fontWeight: 600,
+                            background: '#fff', color: '#071a4a', fontSize: 12, fontWeight: 600,
                             cursor: 'pointer', transition: 'all 0.15s',
                           }}
-                          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#292a2e'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#292a2e'; }}
-                          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#fff'; (e.currentTarget as HTMLButtonElement).style.color = '#292a2e'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#c7d2e7'; }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#071a4a'; (e.currentTarget as HTMLButtonElement).style.color = '#fff'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#071a4a'; }}
+                          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#fff'; (e.currentTarget as HTMLButtonElement).style.color = '#071a4a'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#c7d2e7'; }}
                         >
                           <Pencil size={12} /> Edit
                         </button>
@@ -271,17 +270,17 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
             </tbody>
           </table>
         </div>
-        {page.controls ?? (
+        {!loading && (page.controls ?? (
           <p className="border-t border-stone-100 px-4 py-2 text-xs text-stone-600">{filtered.length} {filtered.length === 1 ? "record" : "records"}</p>
-        )}
+        ))}
       </div>
 
       {/* ══ Create / Edit Modal ══ */}
       {(showModal || editingCourse) && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(7,26,74,0.45)', backdropFilter: 'blur(6px)', padding: 16 }}>
+        <div role="dialog" aria-modal="true" onClick={event => { if (event.target === event.currentTarget) { setShowModal(false); setEditingCourse(null); } }} style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(7,26,74,0.45)', backdropFilter: 'blur(6px)', padding: 16 }}>
           <div style={{ background: '#ffffff', borderRadius: 20, boxShadow: '0 25px 60px rgba(7,26,74,0.18)', width: '100%', maxWidth: 480, overflow: 'hidden' }}>
             {/* Modal Header */}
-            <div style={{ background: '#292a2e', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ background: '#071a4a', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <BookOpen size={17} color="#fff" />
@@ -306,13 +305,13 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
                 <div>
                   <label style={labelStyle}>Course Code</label>
                   <input name="code" type="text" required defaultValue={editingCourse?.code} placeholder="e.g. CSC 3202" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                 </div>
                 <div>
                   <label style={labelStyle}>Credit Hours</label>
                   <input name="creditHours" type="number" required defaultValue={editingCourse?.creditHours} placeholder="3" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                    onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                     onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
                 </div>
               </div>
@@ -320,7 +319,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
               <div>
                 <label style={labelStyle}>Course Name</label>
                 <input name="name" type="text" required defaultValue={editingCourse?.name} placeholder="e.g. Design and Analysis of Algorithm" style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                   onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
               </div>
 
@@ -329,7 +328,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
                   Pre-requisite <span style={{ fontWeight: 400, color: '#94a3b8', textTransform: 'none', letterSpacing: 0 }}>(optional)</span>
                 </label>
                 <input name="prerequisite" type="text" defaultValue={editingCourse?.prerequisite || ''} placeholder="Leave blank if none" style={inputStyle}
-                  onFocus={e => { e.target.style.borderColor = '#292a2e'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.borderColor = '#071a4a'; e.target.style.boxShadow = '0 0 0 3px rgba(7,26,74,0.08)'; e.target.style.background = '#fff'; }}
                   onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; e.target.style.background = '#f8fafc'; }} />
               </div>
 
@@ -344,7 +343,7 @@ export default function AddCourseClient({ initialCourses }: { initialCourses: Co
                   style={{
                     flex: 1, padding: '11px', borderRadius: 10, border: 'none',
                     fontSize: 13, fontWeight: 700, color: '#fff',
-                    background: isPending ? '#c7d2e7' : '#292a2e',
+                    background: isPending ? '#c7d2e7' : '#071a4a',
                     cursor: isPending ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}>

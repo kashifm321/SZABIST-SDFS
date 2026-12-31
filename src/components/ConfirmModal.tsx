@@ -48,7 +48,7 @@ export default function ConfirmModal({
   const { icon, buttonClass, iconBg } = typeConfig[type];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" onClick={e => { if (e.target === e.currentTarget && !isPending) onClose(); }} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-6 text-center">
           <div className={`mx-auto w-16 h-16 ${iconBg} rounded-full flex items-center justify-center mb-4`}>

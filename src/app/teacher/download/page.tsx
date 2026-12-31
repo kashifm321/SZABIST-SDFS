@@ -165,7 +165,7 @@ export default function DownloadPage() {
             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
               <FileArchive className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-black text-[#292a2e] tracking-tight">Download Course Files</h2>
+            <h2 className="text-2xl font-black text-[#071a4a] tracking-tight">Download Course Files</h2>
          </div>
 
          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -208,7 +208,7 @@ export default function DownloadPage() {
            <button 
              onClick={handleDownload}
              disabled={downloading || selected.length === 0}
-             className="w-full bg-[#292a2e] hover:bg-[#051133] text-white py-5 rounded-2xl font-black text-sm shadow-xl shadow-stone-900/10 transition-all active:scale-95 disabled:grayscale disabled:opacity-50 flex items-center justify-center gap-3"
+             className="w-full bg-[#071a4a] hover:bg-[#051133] text-white py-5 rounded-2xl font-black text-sm shadow-xl shadow-stone-900/10 transition-all active:scale-95 disabled:grayscale disabled:opacity-50 flex items-center justify-center gap-3"
            >
              {downloading ? (
                <><Loader2 className="w-5 h-5 animate-spin" /> Preparing Archive...</>

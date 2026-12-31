@@ -1,5 +1,6 @@
 'use client';
 
+import { notify } from '@/lib/notify';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginUser } from '@/app/actions/auth';
@@ -17,8 +18,8 @@ export default function LoginForm({ targetRole }: { targetRole: string }) {
     formData.append('targetRole', targetRole);
 
     startTransition(async () => {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      const result = await loginUser(null, formData);
+
+      const result = await notify(loginUser(null, formData), 'Signed in successfully.');
 
       if (result?.error) {
         setErrorMsg(result.error);

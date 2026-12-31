@@ -1,5 +1,8 @@
 'use client';
 
+import { DataSkeleton } from '@/components/ui/DataSkeleton';
+import { toast } from 'sonner';
+import { notify } from '@/lib/notify';
 import { usePagination } from '@/components/ui/usePagination';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
@@ -18,7 +21,7 @@ type AssessmentManagerProps = {
 export default function AssessmentManagerClient({ title, type, maxItems }: AssessmentManagerProps) {
   const { selectedModuleId, setHeaderExtra } = useDashboard();
   const [assessments, setAssessments] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -75,7 +78,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
     e.preventDefault();
     if (!selectedModuleId) return;
     if (!editingId && !pendingFile) {
-      setErrorMsg('Please select a file to upload.');
+      toast.error('Please select a file to upload.');
       return;
     }
 
@@ -86,14 +89,14 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
 
     // 1. Date Validation (End >= Start)
     if (end < start) {
-      setErrorMsg('End Date cannot be before Start Date.');
+      toast.error('End Date cannot be before Start Date.');
       return;
     }
 
     // 2. Duplicate Sequence Check
     const isDuplicate = assessments.find(a => a.sequenceNo === seqNo && a.id !== editingId);
     if (isDuplicate) {
-      setErrorMsg(`${getSingleTitle()} ${seqNo} already exists. Please use a unique number.`);
+      toast.error(`${getSingleTitle()} ${seqNo} already exists. Please use a unique number.`);
       return;
     }
 
@@ -115,7 +118,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
 
     if (editingId) {
       formData.append('assessmentId', String(editingId));
-      const res = await editAssessment(formData);
+      const res = await notify(editAssessment(formData), 'Assessment updated.');
       if (res.error) {
         setErrorMsg(res.error);
         setSubmitting(false);
@@ -131,7 +134,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
         setSubmitting(false);
       }
     } else {
-      const res = await createAssessment(formData);
+      const res = await notify(createAssessment(formData), 'Assessment created.');
       if (res.error) setErrorMsg(res.error);
       else { setShowModal(false); setPendingFile(null); loadData(); }
     }
@@ -139,10 +142,11 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
   };
 
   const handleDelete = async (id: number) => {
-    setLoading(true);
-    setDeleteConfirmId(null);
-    await deleteAssessment(id, type);
-    loadData();
+    const result = await notify(deleteAssessment(id, type), 'Assessment deleted.');
+    if (result.success) {
+      setDeleteConfirmId(null);
+      loadData();
+    }
   };
 
   const handleSolutionFileSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -159,7 +163,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                       solutionModal.type === 'avg' ? 'Avg' : 'Worst';
 
     if (!solPendingFile) {
-      setErrorMsg(`Please select ${typeLabel === 'Solution' ? 'a' : 'an'} ${typeLabel} file to upload.`);
+      toast.error(`Please select ${typeLabel === 'Solution' ? 'a' : 'an'} ${typeLabel} file to upload.`);
       return;
     }
     setErrorMsg('');
@@ -172,7 +176,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
     formData.append('fileData', solPendingFile);
     formData.append('showToStudent', showToStudent ? 'true' : 'false');
 
-    const res = await updateAssessmentSolution(formData);
+    const res = await notify(updateAssessmentSolution(formData), 'Assessment file updated.');
 
     if (res.error) {
       const typeLabel = solutionModal.type === 'solution' ? 'Solution' : 
@@ -218,7 +222,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
     <div className="p-4 max-w-7xl mx-auto space-y-4 animate-in fade-in duration-700">
       
       {/* Premium Headerpattern */}
-      <div className="bg-[#292a2e] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
+      <div className="bg-[#071a4a] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-blue-400/20 transition-all duration-700"></div>
         <div className="relative z-10 flex items-center justify-center">
            <div className="text-center">
@@ -231,7 +235,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
         <button 
           onClick={() => {
             if (assessments.length >= maxItems) {
-              alert(`Maximum limit of ${maxItems} reached for ${title}.`);
+              toast.error(`Maximum limit of ${maxItems} reached for ${title}.`);
               return;
             }
             setShowModal(true);
@@ -244,13 +248,13 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
             setErrorMsg('');
           }}
           disabled={assessments.length >= maxItems}
-          className="bg-gradient-to-r from-[#292a2e] to-[#0a276e] text-white px-8 py-3.5 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-[#292a2e]/20 hover:shadow-[#292a2e]/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:grayscale cursor-pointer"
+          className="bg-gradient-to-r from-[#071a4a] to-[#0a276e] text-white px-8 py-3.5 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-[#071a4a]/20 hover:shadow-[#071a4a]/40 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:grayscale cursor-pointer"
         >
           <Upload className="w-4 h-4" /> Add {getSingleTitle()}
         </button>
         <button 
           onClick={loadData}
-          className="bg-white text-[#292a2e] p-3.5 rounded-full shadow-lg border border-gray-100 hover:bg-gray-50 transition-all active:scale-95 group"
+          className="bg-white text-[#071a4a] p-3.5 rounded-full shadow-lg border border-gray-100 hover:bg-gray-50 transition-all active:scale-95 group"
         >
           <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700" />
         </button>
@@ -258,16 +262,14 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
 
       <hr className="border-gray-200 mt-6" />
 
-      {loading ? (
-        <div className="text-center text-sm font-medium text-gray-500 mt-20">Loading data...</div>
-      ) : assessments.length === 0 ? (
+      {loading ? <DataSkeleton /> : assessments.length === 0 ? (
         <div className="text-center text-sm font-medium text-gray-600 mt-20">
           No {title.toLowerCase()} found
         </div>
       ) : (
         <div className="mt-8 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-in fade-in">
           <table className="w-full text-sm text-center">
-            <thead className="bg-[#292a2e] border-b border-gray-200 text-xs text-white uppercase tracking-wider font-extrabold">
+            <thead className="bg-[#071a4a] border-b border-gray-200 text-xs text-white uppercase tracking-wider font-extrabold">
               <tr>
                 <th className="py-4 px-3 border-r border-gray-200">{type === 'ASSIGNMENT' || type === 'QUIZ' ? 'No' : 'Sr'}</th>
                 <th className="py-4 px-3 border-r border-gray-200">Marks</th>
@@ -289,34 +291,34 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                   <td className="py-4 px-3 border-r border-gray-200 text-gray-600">{item.startDate}</td>
                   <td className="py-4 px-3 border-r border-gray-200 text-gray-600">{item.endDate}</td>
                   <td className="py-4 px-3 border-r border-gray-200">
-                    <button onClick={(e) => { e.preventDefault(); setViewFileUrl(item.fileUrl); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
+                    <button onClick={(e) => { e.preventDefault(); setViewFileUrl(item.fileUrl); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.solutionFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.solutionFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.solutionFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'solution' }); setSolPendingFile(null); setShowToStudent(true); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'solution' }); setSolPendingFile(null); setShowToStudent(true); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.bestFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.bestFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.bestFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'best' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'best' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.avgFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.avgFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.avgFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'avg' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'avg' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 border-r border-gray-200">
                     {item.worstFileName ? (
-                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.worstFileName}`); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">View</button>
+                      <button onClick={(e) => { e.preventDefault(); setViewFileUrl(`/uploads/${type.toLowerCase()}s/${item.worstFileName}`); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">View</button>
                     ) : (
-                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'worst' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#292a2e] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#18181b] transition shadow-sm font-semibold">Add</button>
+                      <button onClick={() => { setSolutionModal({ id: item.id, type: 'worst' }); setSolPendingFile(null); setErrorMsg(''); }} className="bg-[#071a4a] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[#050f2e] transition shadow-sm font-semibold">Add</button>
                     )}
                   </td>
                   <td className="py-4 px-3 flex items-center justify-center gap-3">
@@ -330,7 +332,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                       setAvgFile(null); 
                       setWorstFile(null); 
                       setErrorMsg(''); 
-                    }} className="text-gray-400 hover:text-[#292a2e] transition-colors"><Edit className="w-4 h-4" /></button>
+                    }} className="text-gray-400 hover:text-[#071a4a] transition-colors"><Edit className="w-4 h-4" /></button>
                     <button onClick={() => setDeleteConfirmId(item.id)} className="text-gray-400 hover:text-red-600 transition-colors"><Trash2 className="w-4 h-4" /></button>
                   </td>
                 </tr>
@@ -346,7 +348,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-[2px] animate-in fade-in duration-300">
+        <div role="dialog" aria-modal="true" onClick={event => { if (event.target === event.currentTarget) { setShowModal(false); setEditingId(null); } }} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-[2px] animate-in fade-in duration-300">
           <div className={`bg-white w-full ${editingId ? 'max-w-3xl' : 'max-w-4xl'} rounded-xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col animate-in zoom-in-95 duration-300`}>
             
             {/* Modal Header: Clean White Layout */}
@@ -372,7 +374,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                 form="assessment-form" 
                 type="submit" 
                 disabled={submitting}
-                className="bg-[#292a2e] text-white px-8 py-2.5 rounded-lg text-sm font-bold hover:bg-[#051133] transition-all disabled:opacity-50"
+                className="bg-[#071a4a] text-white px-8 py-2.5 rounded-lg text-sm font-bold hover:bg-[#051133] transition-all disabled:opacity-50"
               >
                 {submitting ? 'Processing...' : (editingId ? 'Update' : 'Submit')}
               </button>
@@ -433,11 +435,11 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                         <label className="text-sm font-medium text-gray-600">Show to Students</label>
                         <div className="flex items-center gap-4 py-3 border border-gray-200 rounded-lg px-3">
                           <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-3.5 h-3.5 text-[#292a2e] focus:ring--[#292a2e]" />
+                            <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-3.5 h-3.5 text-[#071a4a] focus:ring--[#071a4a]" />
                             <span className="text-xs font-medium text-gray-700">Yes</span>
                           </label>
                           <label className="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-3.5 h-3.5 text-[#292a2e] focus:ring--[#292a2e]" />
+                            <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-3.5 h-3.5 text-[#071a4a] focus:ring--[#071a4a]" />
                             <span className="text-xs font-medium text-gray-700">No</span>
                           </label>
                         </div>
@@ -554,7 +556,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
 
       {/* Solution Modal */}
       {solutionModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+        <div role="dialog" aria-modal="true" onClick={event => { if (event.target === event.currentTarget) { setSolutionModal(null); } }} className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white/90 backdrop-blur-xl w-full max-w-xl rounded-xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col">
             
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white">
@@ -571,7 +573,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                 form="solution-form" 
                 type="submit" 
                 disabled={submitting}
-                className="bg-[#292a2e] text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-[#18181b] transition disabled:opacity-50 shadow-sm"
+                className="bg-[#071a4a] text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-[#050f2e] transition disabled:opacity-50 shadow-sm"
               >
                 {submitting ? 'Submitting...' : 'Submit'}
               </button>
@@ -597,8 +599,8 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                     </div>
                   ) : (
                     <button type="button" onClick={() => document.getElementById('sol-file-upload')?.click()} className="flex items-center gap-2 px-6 py-2.5 border-2 border-dashed border-gray-300 rounded-xl hover:bg-gray-50 transition cursor-pointer group">
-                       <Upload className="w-4 h-4 text-gray-400 group-hover:text-[#292a2e] transition-colors" />
-                       <span className="text-sm font-bold text-gray-500 group-hover:text-[#292a2e] transition-colors">Select File</span>
+                       <Upload className="w-4 h-4 text-gray-400 group-hover:text-[#071a4a] transition-colors" />
+                       <span className="text-sm font-bold text-gray-500 group-hover:text-[#071a4a] transition-colors">Select File</span>
                     </button>
                   )}
                   <input id="sol-file-upload" type="file" className="hidden" onChange={handleSolutionFileSelection} />
@@ -609,11 +611,11 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
                     <label className="text-[12px] font-black text-gray-600 tracking-wide">Show to Students</label>
                     <div className="flex items-center gap-12">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-4 h-4 text-[#292a2e] focus:ring-[#292a2e] cursor-pointer" />
+                        <input type="radio" checked={showToStudent === true} onChange={() => setShowToStudent(true)} className="w-4 h-4 text-[#071a4a] focus:ring-[#071a4a] cursor-pointer" />
                         <span className="text-sm font-bold text-gray-700">Yes</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-4 h-4 text-[#292a2e] focus:ring-[#292a2e] cursor-pointer" />
+                        <input type="radio" checked={showToStudent === false} onChange={() => setShowToStudent(false)} className="w-4 h-4 text-[#071a4a] focus:ring-[#071a4a] cursor-pointer" />
                         <span className="text-sm font-bold text-gray-700">No</span>
                       </label>
                     </div>
@@ -629,7 +631,7 @@ export default function AssessmentManagerClient({ title, type, maxItems }: Asses
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+        <div role="dialog" aria-modal="true" onClick={event => { if (event.target === event.currentTarget) { setDeleteConfirmId(null); } }} className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-gray-100 flex flex-col p-6">
             <div className="flex items-center gap-4 mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">

@@ -12,7 +12,7 @@ export default function CoursePrompt({ role, children }: {
       </div>
       <h1 className="mt-5">Choose a course</h1>
       <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-600">{children}</p>
-      <Link href={`/${role}`} className="mt-6 inline-flex items-center gap-3 rounded-xl bg-[#292a2e] px-5 py-3 text-sm font-semibold text-white hover:bg-zinc-700">
+      <Link href={`/${role}`} className="mt-6 inline-flex items-center gap-3 rounded-xl bg-[#071a4a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103677]">
         View my courses <ArrowRight size={17} />
       </Link>
     </section>

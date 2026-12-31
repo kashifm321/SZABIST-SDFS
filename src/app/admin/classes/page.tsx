@@ -1,15 +1,16 @@
+import { Suspense } from 'react';
 import prisma from '@/lib/prisma';
-import dynamic from 'next/dynamic';
+import ManageClassesClient from './ManageClassesClient';
 
-// Use dynamic import with ssr: false to prevent hydration crashes
-const ManageClassesClient = dynamic(
-  () => import('./ManageClassesClient')
-);
+export default function ManageClassesPage() {
+  return (
+    <Suspense fallback={<div inert><ManageClassesClient loading initialClasses={[]} availableCourses={[]} /></div>}>
+      <DirectoryData />
+    </Suspense>
+  );
+}
 
-// Freshness Tag: 2026-04-04T12:35 (Force Cache Purge)
-export const revalidate = 0;
-
-export default async function ManageClassesPage() {
+async function DirectoryData() {
   const [modules, courses, teachers] = await Promise.all([
     prisma.module.findMany({
       include: {

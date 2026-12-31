@@ -1,7 +1,16 @@
+import { Suspense } from 'react';
 import prisma from '@/lib/prisma';
 import ManageFacultyClient from './ManageFacultyClient';
 
-export default async function ManageFacultyPage() {
+export default function ManageFacultyPage() {
+  return (
+    <Suspense fallback={<div inert><ManageFacultyClient loading faculty={[]} /></div>}>
+      <DirectoryData />
+    </Suspense>
+  );
+}
+
+async function DirectoryData() {
   const facultyList = await prisma.user.findMany({
     where: { role: 'TEACHER' },
     select: {

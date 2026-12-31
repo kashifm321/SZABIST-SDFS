@@ -1,10 +1,20 @@
+import { Suspense } from 'react';
+import CourseBrowser from '@/components/ui/CourseBrowser';
 import { cookies } from 'next/headers';
 import { verifySession } from '@/lib/auth';
 import { getStudentDashboardData } from '@/app/actions/student-portal';
 import StudentDashboardClient from './components/StudentDashboardClient';
 import { redirect } from 'next/navigation';
 
-export default async function StudentPage() {
+export default function StudentPage() {
+  return (
+    <Suspense fallback={<CourseBrowser loading courses={[]} />}>
+      <CourseData />
+    </Suspense>
+  );
+}
+
+async function CourseData() {
   const cookieStore = await cookies();
   const token = cookieStore.get('session')?.value;
 

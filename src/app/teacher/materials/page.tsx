@@ -1,5 +1,8 @@
 'use client';
 
+import { toast } from 'sonner';
+import { DataSkeleton } from '@/components/ui/DataSkeleton';
+import { notify } from '@/lib/notify';
 import { usePagination } from '@/components/ui/usePagination';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect, useCallback } from 'react';
@@ -107,7 +110,7 @@ export default function MaterialsPage() {
 
     const lowerName = file.name.toLowerCase();
     if (!lowerName.endsWith('.pdf') && !lowerName.endsWith('.ppt') && !lowerName.endsWith('.pptx')) {
-      setError('Only PDF and PPT/PPTX files are allowed.');
+      toast.error('Only PDF and PPT/PPTX files are allowed.');
       return;
     }
 
@@ -131,11 +134,11 @@ export default function MaterialsPage() {
 
   const handleSubmit = async () => {
     if (!titleInput.trim()) {
-      setError('Please enter a lecture title.');
+      toast.error('Please enter a lecture title.');
       return;
     }
     if (!editModalItem && !pendingFile) {
-      setError('Please select a file to upload.');
+      toast.error('Please select a file to upload.');
       return;
     }
     if (!selectedModuleId) return;
@@ -150,7 +153,7 @@ export default function MaterialsPage() {
            fileUrlToUpdate = `/materials/${Date.now()}_${pendingFile.name}`;
         }
         const { updateMaterial } = await import('@/app/actions/material');
-        const res = await updateMaterial(editModalItem.id, titleInput, fileUrlToUpdate);
+        const res = await notify(updateMaterial(editModalItem.id, titleInput, fileUrlToUpdate), 'Material updated.');
         
         if (res.success) {
           setSuccess('Material updated successfully!');
@@ -161,7 +164,7 @@ export default function MaterialsPage() {
         }
       } else {
         const dummyUrl = `/materials/${Date.now()}_${pendingFile!.name}`;
-        const res = await createMaterial(Number(selectedModuleId), titleInput, dummyUrl);
+        const res = await notify(createMaterial(Number(selectedModuleId), titleInput, dummyUrl), 'Material added.');
         if (res.success) {
           setSuccess('Material uploaded successfully!');
           closeModal();
@@ -187,13 +190,11 @@ export default function MaterialsPage() {
     if (!deleteModalItem) return;
     const id = deleteModalItem.id;
     setDeletingId(id);
-    const res = await deleteMaterial(id);
+    const res = await notify(deleteMaterial(id), 'Material deleted.');
     if (res.success) {
       setSuccess('Material deleted successfully.');
       loadData(true);
       setDeleteModalItem(null);
-    } else {
-      alert(res.error || 'Failed to delete material');
     }
     setDeletingId(null);
   };
@@ -217,19 +218,12 @@ export default function MaterialsPage() {
     return <CoursePrompt role="teacher">Please select a course from the Dashboard to manage academic materials.</CoursePrompt>;
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#292a2e]" />
-      </div>
-    );
-  }
 
   return (
     <div className="p-4 max-w-7xl mx-auto space-y-5 animate-in fade-in duration-700">
       
       {/* Premium Headerpattern */}
-      <div className="bg-[#292a2e] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
+      <div className="bg-[#071a4a] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-blue-400/20 transition-all duration-700"></div>
         <div className="relative z-10 flex items-center justify-center">
            <div className="text-center">
@@ -249,7 +243,7 @@ export default function MaterialsPage() {
                     <Plus className="w-6 h-6" />
                  </div>
                  <div>
-                    <h3 className="text-xl font-black text-[#292a2e] tracking-tight">{editModalItem ? 'Update' : 'Add'} Material</h3>
+                    <h3 className="text-xl font-black text-[#071a4a] tracking-tight">{editModalItem ? 'Update' : 'Add'} Material</h3>
                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Submit New Lecture Content</p>
                  </div>
               </div>
@@ -262,7 +256,7 @@ export default function MaterialsPage() {
                       value={titleInput}
                       onChange={(e) => setTitleInput(e.target.value)}
                       placeholder="e.g. Week 02 - Introduction"
-                      className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold text-[#292a2e] text-center outline-none focus:ring-4 focus:ring-blue-400/10 focus:border-blue-400 transition-all shadow-inner"
+                      className="w-full bg-gray-50 border border-gray-100 rounded-2xl px-6 py-4 text-sm font-bold text-[#071a4a] text-center outline-none focus:ring-4 focus:ring-blue-400/10 focus:border-blue-400 transition-all shadow-inner"
                     />
                  </div>
 
@@ -275,11 +269,11 @@ export default function MaterialsPage() {
                     
                     {pendingFile ? (
                        <div className="animate-in zoom-in-95">
-                          <div className="w-20 h-20 bg-[#292a2e] rounded-3xl flex items-center justify-center text-white mx-auto shadow-2xl mb-4 relative overflow-hidden">
+                          <div className="w-20 h-20 bg-[#071a4a] rounded-3xl flex items-center justify-center text-white mx-auto shadow-2xl mb-4 relative overflow-hidden">
                              <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent"></div>
                              {getFileIcon(pendingFile.name)}
                           </div>
-                          <p className="text-sm font-black text-[#292a2e] mb-1 truncate max-w-[180px] mx-auto uppercase tracking-tight italic">{pendingFile.name}</p>
+                          <p className="text-sm font-black text-[#071a4a] mb-1 truncate max-w-[180px] mx-auto uppercase tracking-tight italic">{pendingFile.name}</p>
                           <button onClick={(e) => { e.stopPropagation(); setPendingFile(null); }} className="text-[10px] font-bold text-red-500 uppercase tracking-[3px] hover:underline">Change File</button>
                        </div>
                     ) : (
@@ -288,7 +282,7 @@ export default function MaterialsPage() {
                             <Upload className="w-6 h-6 text-gray-300 group-hover:text-blue-500 transition-colors" />
                           </div>
                           <div className="space-y-1">
-                            <p className="text-sm font-black text-[#292a2e]">Select Payload</p>
+                            <p className="text-sm font-black text-[#071a4a]">Select Payload</p>
                             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">PDF • PPTX • Limit 20MB</p>
                           </div>
                        </>
@@ -310,7 +304,7 @@ export default function MaterialsPage() {
                     <button 
                       onClick={handleSubmit}
                       disabled={submitting || !titleInput.trim() || (!editModalItem && !pendingFile)}
-                      className="w-full bg-[#292a2e] hover:bg-[#051133] text-white py-4 rounded-2xl text-xs font-black shadow-2xl shadow-blue-900/30 transition-all active:scale-95 disabled:grayscale flex items-center justify-center gap-3"
+                      className="w-full bg-[#071a4a] hover:bg-[#051133] text-white py-4 rounded-2xl text-xs font-black shadow-2xl shadow-blue-900/30 transition-all active:scale-95 disabled:grayscale flex items-center justify-center gap-3"
                     >
                       {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                       {editModalItem ? 'COMMIT UPDATE' : 'SUBMIT MATERIAL'}
@@ -335,7 +329,7 @@ export default function MaterialsPage() {
               <div className="h-[2px] w-16 bg-blue-100 rounded-full"></div>
            </div>
 
-           {materials.length === 0 ? (
+           {loading ? <DataSkeleton /> : materials.length === 0 ? (
              <div className="bg-white border-2 border-dashed border-gray-100 rounded-2xl py-32 flex flex-col items-center justify-center space-y-4">
                <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center grayscale opacity-30 italic">
                  <FileBox className="w-8 h-8" />
@@ -350,13 +344,13 @@ export default function MaterialsPage() {
                        <ArrowRight className="w-5 h-5 text-blue-100" />
                     </div>
                     
-                    <div className="w-20 h-20 bg-gray-50 rounded-[28px] flex items-center justify-center group-hover:bg-[#292a2e] group-hover:text-white transition-all shadow-inner mb-6 relative overflow-hidden">
+                    <div className="w-20 h-20 bg-gray-50 rounded-[28px] flex items-center justify-center group-hover:bg-[#071a4a] group-hover:text-white transition-all shadow-inner mb-6 relative overflow-hidden">
                        <div className="absolute inset-0 bg-blue-50 group-hover:hidden opacity-20"></div>
                        {getFileIcon(mat.fileUrl)}
                     </div>
                     
                     <div className="flex flex-col items-center gap-1 mb-8">
-                       <h5 className="text-base font-black text-[#292a2e] uppercase tracking-tight group-hover:text-blue-600 transition-colors italic">{mat.title}</h5>
+                       <h5 className="text-base font-black text-[#071a4a] uppercase tracking-tight group-hover:text-blue-600 transition-colors italic">{mat.title}</h5>
                        <div className="flex flex-col items-center gap-2 mt-2">
                           <span className="text-[10px] font-black text-gray-400 uppercase tracking-[3px]">{formatDate(mat.createdAt)}</span>
                           <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[9px] font-black rounded-lg uppercase tracking-widest truncate max-w-[200px]">{mat.fileUrl.split('/').pop()}</span>
@@ -366,7 +360,7 @@ export default function MaterialsPage() {
                     <div className="flex items-center justify-center gap-4 w-full mt-auto pt-6 border-t border-gray-50">
                        <button 
                          onClick={() => handleView(mat)}
-                         className="flex items-center gap-2 text-[10px] font-black text-[#292a2e] hover:text-blue-600 transition-colors uppercase tracking-[3px]"
+                         className="flex items-center gap-2 text-[10px] font-black text-[#071a4a] hover:text-blue-600 transition-colors uppercase tracking-[3px]"
                        >
                          <Eye className="w-5 h-5" /> View
                        </button>
@@ -408,12 +402,12 @@ export default function MaterialsPage() {
       {/* DELETE CONFIRMATION */}
       {deleteModalItem && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-[#292a2e]/60 backdrop-blur-md animate-in fade-in" onClick={() => setDeleteModalItem(null)}></div>
+          <div className="absolute inset-0 bg-[#071a4a]/60 backdrop-blur-md animate-in fade-in" onClick={() => setDeleteModalItem(null)}></div>
           <div className="relative bg-white w-full max-w-sm rounded-[48px] p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-gray-100 animate-in zoom-in-95 duration-200 flex flex-col items-center text-center">
              <div className="w-24 h-24 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-8 shadow-xl shadow-red-100/30">
                 <Trash2 className="w-12 h-12" />
              </div>
-             <h3 className="text-2xl font-black text-[#292a2e] mb-2">Erase Material?</h3>
+             <h3 className="text-2xl font-black text-[#071a4a] mb-2">Erase Material?</h3>
              <p className="text-gray-500 text-sm font-bold mb-10 leading-relaxed px-4 text-center">The selected lecture resource will be permanently removed.</p>
              <div className="flex gap-4 w-full">
                 <button onClick={() => setDeleteModalItem(null)} className="flex-1 py-4 rounded-2xl bg-gray-50 hover:bg-gray-100 text-gray-500 text-xs font-black transition-all">Cancel</button>

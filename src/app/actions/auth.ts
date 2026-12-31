@@ -91,6 +91,14 @@ export async function changePassword(prevState: any, formData: FormData) {
     const session = await verifySession(token);
     if (!session || !session.userId) return { error: 'Invalid session.' };
 
+    const account = await prisma.user.findUnique({
+      where: { id: Number(session.userId) },
+      select: { password: true, mustChangePassword: true },
+    });
+    if (!account) return { error: 'Account not found.' };
+    if (!account.mustChangePassword && !await verifyPassword(String(formData.get('currentPassword') || ''), account.password)) {
+      return { error: 'Current password is incorrect.' };
+    }
     const hashedPassword = await hashPassword(password);
 
     await prisma.user.update({
@@ -181,11 +189,44 @@ export async function registerUser(prevState: any, formData: FormData) {
   }
 }
 
-import { redirect } from 'next/navigation';
+
 
 export async function logoutUser() {
   const cookieStore = await cookies();
   cookieStore.delete('session'); // This clears the login status
-  redirect('/');
+  return { success: true };
 }
 
+
+export async function updateMyProfile(form: FormData) {
+  const name = String(form.get('name') || '').trim();
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: 'Enter your full name and a valid email address.' };
+  }
+  try {
+    const store = await cookies();
+    const token = store.get('session')?.value;
+    const { verifySession } = await import('@/lib/auth');
+    const session = token && await verifySession(token);
+    if (!session || !session.userId) return { error: 'Please sign in again.' };
+    const id = Number(session.userId);
+    const user = await prisma.user.findUnique({ where: { id } });
+    if (!user || !await verifyPassword(String(form.get('currentPassword') || ''), user.password)) {
+      return { error: 'Current password is incorrect.' };
+    }
+    const updated = await prisma.user.update({
+      where: { id }, data: { name, email },
+      select: { name: true, email: true, role: true, mustChangePassword: true },
+    });
+    store.set('session', await createSession({ userId: id, ...updated }), {
+      httpOnly: true, secure: process.env.NODE_ENV === 'production', path: '/',
+    });
+    return { success: true };
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'P2002') {
+      return { error: 'That email address is already in use.' };
+    }
+    return { error: 'Could not save your profile.' };
+  }
+}

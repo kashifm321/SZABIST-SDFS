@@ -70,7 +70,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button:enabled, [role="button"], select:enabled { cursor: pointer; }
+button:enabled, a[href], select:enabled, select:enabled option:enabled, summary,
+[role="button"], [role="link"], [role="option"], [role="menuitem"], label[for],
+input:is([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="file"]):enabled,
+input[type="file"]::file-selector-button { cursor: pointer; }
+[aria-disabled="true"], select:disabled, option:disabled { cursor: not-allowed; }
 button:disabled { cursor: not-allowed; }
 
 :is(button, a, [role="button"], input, textarea, select):focus-visible {
@@ -115,7 +119,7 @@ button:disabled { cursor: not-allowed; }
 
 :where(.surface) {
   background: white;
-  border: 1px solid #e4e3df;
+  border: 1px solid #dce5f0;
   box-shadow: 0 3px 10px #19386706;
   border-radius: .75rem;
   min-width: 0;
@@ -128,14 +132,14 @@ button:disabled { cursor: not-allowed; }
   font-weight: 700;
 }
 
-.workspace main h1:not([class]) { color: #27272a; }
+.workspace main h1:not([class]) { color: var(--primary); }
 .workspace :is(input, select, textarea):focus {
-  border-color: #b45309;
-  box-shadow: 0 0 0 3px #f59e0b22;
+  border-color: #3473cd;
+  box-shadow: 0 0 0 3px #3473cd22;
 }
 
 .workspace main :where(.bg-white.border):not(.rounded-full) {
-  border-color: #e4e3df;
+  border-color: #dce5f0;
 }
 
 .workspace main .overflow-x-auto { scrollbar-color: #b9c8dc transparent; }
@@ -147,7 +151,7 @@ button:disabled { cursor: not-allowed; }
   font-style: normal;
   padding-block: .6rem;
 }
-.workspace main tbody tr:hover:where(:not([class*="bg-"])) { background: #fffbeb; }
+.workspace main tbody tr:hover:where(:not([class*="bg-"])) { background: #eff6ff; }
 .workspace main tbody td { overflow-wrap: break-word; }
 .szabist-table { width: 100%; border-collapse: collapse; }
 .szabist-table :is(th,td) { border-bottom: 1px solid #e2e8f0; }
@@ -176,10 +180,10 @@ button:disabled { cursor: not-allowed; }
 
 .workspace main tbody td:not([colspan]) { padding-block: .55rem; }
 .workspace main .surface :is(h1,h2) { letter-spacing: -.02em; }
-.workspace main .surface { box-shadow: 0 2px 5px #312c2306; }
+.workspace main .surface { box-shadow: 0 2px 5px #071a4a08; }
 .workspace main .surface:has(.pager) { min-width: 0; }
-.workspace main a.surface:hover { border-color: #d6a343; }
-.workspace main button:focus-visible, .workspace a:focus-visible { outline-color: #c77800; }
+.workspace main a.surface:hover { border-color: #93b5ee; }
+.workspace main button:focus-visible, .workspace a:focus-visible { outline-color: #3473cd; }
 .pager {
   display: flex;
   flex-wrap: wrap;
@@ -187,7 +191,7 @@ button:disabled { cursor: not-allowed; }
   justify-content: flex-end;
   gap: .5rem;
   padding: .6rem .75rem;
-  border-top: 1px solid #e7e5e4;
+  border-top: 1px solid #e2e8f0;
   background: white;
   color: #52525b;
   font-size: .78rem;
@@ -198,16 +202,20 @@ button:disabled { cursor: not-allowed; }
 .pager :is(select,button) {
   background: white;
   color: #3f3f46;
-  border: 1px solid #deddd9;
+  border: 1px solid #dce5f0;
   border-radius: .45rem;
   height: 2rem;
   padding-inline: .4rem;
 }
 .pager button { display: grid; place-items: center; min-width: 2rem; }
-.pager button:enabled:hover { background: #fffbeb; border-color: #d6a343; }
-.pager button[aria-current="page"] { background: #fcd34d; border-color: #fcd34d; color: #18181b; }
+.pager button:enabled:not([aria-current]):hover { background: #eff6ff; border-color: #93b5ee; }
+.pager button[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: white; }
 .pager button:disabled { opacity: .4; }
 @media (max-width: 480px) {
   .pager > div { width: 100%; justify-content: center; }
   .pager button { min-width: 2.25rem; height: 2.25rem; }
 }
+
+.account-form { display: grid; gap: 1rem; padding: 1.25rem; }
+.account-form label { font-size: .82rem; font-weight: 600; color: #334155; }
+.account-form input { display: block; width: 100%; margin-top: .4rem; border: 1px solid #cbd5e1; padding: .6rem .75rem; font-weight: 400; border-radius: .5rem; }

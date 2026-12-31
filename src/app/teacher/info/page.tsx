@@ -1,5 +1,6 @@
 'use client';
 
+import { DataSkeleton, ValueSkeleton } from '@/components/ui/DataSkeleton';
 import { usePagination } from '@/components/ui/usePagination';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect, useMemo } from 'react';
@@ -56,20 +57,12 @@ export default function CourseInfoPage() {
     return <CoursePrompt role="teacher">Select a course to view detailed information.</CoursePrompt>;
   }
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
-        <Loader2 className="w-10 h-10 animate-spin text-[#292a2e]" />
-        <p className="text-[10px] font-black uppercase tracking-[3px] text-gray-400 animate-pulse">Initializing Terminal...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-5 animate-in fade-in duration-700 pb-12">
       
       {/* Course Command Header */}
-      <div className="bg-gradient-to-br from-[#292a2e] to-[#0a2569] text-white p-5 rounded-2xl shadow-2xl shadow-stone-900/10 border border-white/10 relative overflow-hidden group">
+      <div className="bg-gradient-to-br from-[#071a4a] to-[#0a2569] text-white p-5 rounded-2xl shadow-2xl shadow-stone-900/10 border border-white/10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full -mr-40 -mt-40 blur-3xl group-hover:bg-white/10 transition-colors duration-1000"></div>
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-400/5 rounded-full -ml-32 -mb-32 blur-2xl"></div>
         
@@ -81,7 +74,7 @@ export default function CourseInfoPage() {
           <div className="space-y-3">
              <span className="px-4 py-1.5 bg-blue-400/20 text-blue-200 rounded-full text-[10px] font-black uppercase tracking-[4px] border border-blue-400/20 inline-block mb-2">Detailed Course Insight</span>
              <h1 className="text-4xl md:text-5xl font-black tracking-tighter italic leading-none">
-               {module?.course?.name || module?.name}
+               {loading ? <ValueSkeleton /> : module?.course?.name || module?.name}
              </h1>
              <p className="text-blue-100/70 text-sm font-medium tracking-tight max-w-2xl mx-auto">
                Deep dive into course metrics, enrolled students, and academic structure. This data is part of the <span className="text-white font-bold">Fall 2024 Administrative Cycle</span>.
@@ -105,7 +98,7 @@ export default function CourseInfoPage() {
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">{stat.label}</p>
-                  <p className="text-lg font-bold text-gray-900 tracking-tight">{stat.value}</p>
+                  <p className="text-lg font-bold text-gray-900 tracking-tight">{loading ? <ValueSkeleton /> : stat.value}</p>
                 </div>
               </div>
               <div className={`absolute -right-4 -bottom-4 w-20 h-20 rounded-full ${stat.bg} opacity-30 group-hover:scale-150 transition-transform duration-700`}></div>
@@ -117,7 +110,7 @@ export default function CourseInfoPage() {
       <div className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-2xl font-black text-[#292a2e] tracking-tight">Class Roster</h2>
+            <h2 className="text-2xl font-black text-[#071a4a] tracking-tight">Class Roster</h2>
             <p className="text-gray-400 text-xs font-semibold uppercase tracking-widest italic">Inventory of verified enrolled students</p>
           </div>
           
@@ -146,7 +139,7 @@ export default function CourseInfoPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {filteredStudents.length === 0 ? (
+                {loading ? <tr><td colSpan={6}><DataSkeleton /></td></tr> : filteredStudents.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-8 py-10 text-center text-gray-400 italic">
                       {searchQuery ? `No students matching "${searchQuery}"` : "No students found in this course."}
@@ -164,7 +157,7 @@ export default function CourseInfoPage() {
                         </span>
                       </td>
                       <td className="px-8 py-6">
-                        <p className="text-sm font-black text-[#292a2e] tracking-tight group-hover:text-blue-600 transition-colors">
+                        <p className="text-sm font-black text-[#071a4a] tracking-tight group-hover:text-blue-600 transition-colors">
                           {student.name}
                         </p>
                       </td>

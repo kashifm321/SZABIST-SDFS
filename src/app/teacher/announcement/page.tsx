@@ -1,5 +1,7 @@
 'use client';
 
+import { DataSkeleton } from '@/components/ui/DataSkeleton';
+import { notify } from '@/lib/notify';
 import { usePagination } from '@/components/ui/usePagination';
 import CoursePrompt from '@/components/ui/CoursePrompt';
 import { useState, useEffect } from 'react';
@@ -60,9 +62,9 @@ export default function AnnouncementPage() {
     let res;
     if (editingId) {
       formData.append('id', String(editingId));
-      res = await updateAnnouncement(formData);
+      res = await notify(updateAnnouncement(formData), 'Announcement updated.');
     } else {
-      res = await createAnnouncement(formData);
+      res = await notify(createAnnouncement(formData), 'Announcement posted.');
     }
 
     if (res.success) {
@@ -86,7 +88,7 @@ export default function AnnouncementPage() {
     <div className="p-8 max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700">
       
       {/* Premium Headerpattern */}
-      <div className="bg-[#292a2e] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
+      <div className="bg-[#071a4a] p-4 rounded-xl shadow-2xl shadow-blue-900/10 relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-blue-400/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-blue-400/20 transition-all duration-700"></div>
         <div className="relative z-10 flex items-center justify-center">
            <div className="text-center">
@@ -102,7 +104,7 @@ export default function AnnouncementPage() {
         <div className="xl:col-span-4">
           <div className="bg-white border border-gray-100 rounded-[48px] shadow-xl shadow-gray-200/40 overflow-hidden sticky top-8">
             <div className="bg-gray-50/80 px-10 py-6 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#292a2e] tracking-widest uppercase italic">
+              <h3 className="text-xs font-black text-[#071a4a] tracking-widest uppercase italic">
                 {editingId ? 'Configure Item' : 'Post New Broadcast'}
               </h3>
               {editingId && (
@@ -120,7 +122,7 @@ export default function AnnouncementPage() {
                     defaultValue={announcements.find(a => a.id === editingId)?.title || ''}
                     required
                     placeholder="Urgent: Class Schedule..."
-                    className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-[#292a2e] outline-none focus:ring-2 focus:ring-blue-400/20 focus:bg-white focus:border-blue-400 transition-all shadow-inner"
+                    className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-[#071a4a] outline-none focus:ring-2 focus:ring-blue-400/20 focus:bg-white focus:border-blue-400 transition-all shadow-inner"
                   />
                 </div>
                 <div className="space-y-3">
@@ -131,7 +133,7 @@ export default function AnnouncementPage() {
                     required
                     rows={6}
                     placeholder="Describe your announcement in detail..."
-                    className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-[#292a2e] outline-none focus:ring-2 focus:ring-blue-400/20 focus:bg-white focus:border-blue-400 transition-all shadow-inner resize-none"
+                    className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-bold text-[#071a4a] outline-none focus:ring-2 focus:ring-blue-400/20 focus:bg-white focus:border-blue-400 transition-all shadow-inner resize-none"
                   />
                 </div>
 
@@ -147,7 +149,7 @@ export default function AnnouncementPage() {
                 <button 
                   type="submit" 
                   disabled={submitting}
-                  className="w-full bg-[#292a2e] hover:bg-[#051133] text-white py-5 rounded-xl text-sm font-black shadow-2xl shadow-blue-900/30 transition-all active:scale-95 disabled:grayscale flex items-center justify-center gap-3 group"
+                  className="w-full bg-[#071a4a] hover:bg-[#051133] text-white py-5 rounded-xl text-sm font-black shadow-2xl shadow-blue-900/30 transition-all active:scale-95 disabled:grayscale flex items-center justify-center gap-3 group"
                 >
                   {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />}
                   {editingId ? 'Update Message' : 'Publish Broadcast'}
@@ -160,18 +162,13 @@ export default function AnnouncementPage() {
         {/* Announcements List Container */}
         <div className="xl:col-span-8 space-y-5">
           <div className="flex items-center justify-between px-4">
-             <h3 className="text-xl font-black text-[#292a2e] tracking-tight italic">Broadcast Feed</h3>
+             <h3 className="text-xl font-black text-[#071a4a] tracking-tight italic">Broadcast Feed</h3>
              <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest bg-gray-50 px-4 py-1.5 rounded-full">
                 <Calendar className="w-3 h-3" /> Latest Activity
              </div>
           </div>
 
-          {loading ? (
-            <div className="py-32 flex flex-col items-center justify-center bg-gray-50/50 rounded-[48px] border-2 border-dashed border-gray-100">
-               <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-4 opacity-40" />
-               <p className="text-gray-400 text-xs font-black uppercase tracking-[4px]">Syncing Cloud Feed</p>
-            </div>
-          ) : announcements.length === 0 ? (
+          {loading ? <DataSkeleton /> : announcements.length === 0 ? (
             <div className="py-32 flex flex-col items-center justify-center bg-gray-50/50 rounded-[48px] border-2 border-dashed border-gray-100 space-y-4">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                  <MessageSquare className="w-8 h-8 text-gray-300" />
@@ -187,13 +184,13 @@ export default function AnnouncementPage() {
                      <Megaphone className="w-32 h-32 -rotate-12" />
                   </div>
 
-                  <div className="w-16 h-16 bg-gray-50 rounded-[28px] flex items-center justify-center text-[#292a2e] shadow-sm border border-gray-100 shrink-0 group-hover:bg-[#292a2e] group-hover:text-white transition-all group-hover:scale-110">
+                  <div className="w-16 h-16 bg-gray-50 rounded-[28px] flex items-center justify-center text-[#071a4a] shadow-sm border border-gray-100 shrink-0 group-hover:bg-[#071a4a] group-hover:text-white transition-all group-hover:scale-110">
                      <MessageSquare className="w-6 h-6" />
                   </div>
 
                   <div className="space-y-4 flex-1 relative z-10">
                     <div className="flex items-center gap-4">
-                       <h4 className="text-2xl font-black text-[#292a2e] tracking-tight leading-none">{ann.title}</h4>
+                       <h4 className="text-2xl font-black text-[#071a4a] tracking-tight leading-none">{ann.title}</h4>
                        <span className="h-[1px] flex-1 bg-gray-100"></span>
                     </div>
                     <p className="text-gray-500 leading-relaxed text-sm font-medium pr-8 whitespace-pre-wrap">{ann.content}</p>
@@ -243,7 +240,7 @@ export default function AnnouncementPage() {
       {/* Modern Delete Modal */}
       {deleteId && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-[#292a2e]/60 backdrop-blur-md animate-in fade-in" onClick={() => setDeleteId(null)}></div>
+          <div className="absolute inset-0 bg-[#071a4a]/60 backdrop-blur-md animate-in fade-in" onClick={() => setDeleteId(null)}></div>
           <div className="relative bg-white w-full max-w-sm rounded-[48px] p-12 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-gray-100 animate-in zoom-in-95 duration-200 flex flex-col items-center text-center">
              <div className="w-24 h-24 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-8 shadow-xl shadow-red-100/30">
                 <AlertCircle className="w-12 h-12" />
@@ -253,7 +250,13 @@ export default function AnnouncementPage() {
              <div className="flex gap-4 w-full">
                 <button onClick={() => setDeleteId(null)} className="flex-1 py-4 rounded-2xl bg-gray-50 hover:bg-gray-100 text-gray-400 text-xs font-black transition-all">Cancel</button>
                 <button 
-                  onClick={async () => { await deleteAnnouncement(deleteId); setDeleteId(null); loadData(); }} 
+                  onClick={async () => {
+                    const result = await notify(deleteAnnouncement(deleteId), 'Announcement deleted.');
+                    if (result.success) {
+                      setDeleteId(null);
+                      loadData();
+                    }
+                  }}
                   className="flex-1 py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-xl shadow-red-600/30 transition-all flex items-center justify-center gap-2"
                 >
                    Delete

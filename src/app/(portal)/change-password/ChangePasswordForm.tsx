@@ -1,5 +1,6 @@
 'use client';
 
+import { notify } from '@/lib/notify';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { changePassword } from '@/app/actions/auth';
@@ -16,13 +17,13 @@ export default function ChangePasswordForm() {
   const handleSubmit = (formData: FormData) => {
     setErrorMsg('');
     startTransition(async () => {
-      const result = await changePassword(null, formData);
+      const result = await notify(changePassword(null, formData), 'Password updated.');
       if (result?.error) {
         setErrorMsg(result.error);
       } else if (result?.success) {
         setIsSuccess(true);
         setTimeout(() => {
-          window.location.href = '/'; // Full refresh to pick up new session
+          router.replace('/');
         }, 1500);
       }
     });

@@ -90,7 +90,7 @@ export async function createAssessment(formData: FormData) {
     return { success: true };
   } catch (error: any) {
     console.error('Error creating assessment:', error);
-    return { error: error.message || 'Server error occurred during creation.' };
+    return { error: 'Could not create the assessment.' };
   }
 }
 
@@ -159,7 +159,7 @@ export async function editAssessment(formData: FormData) {
     return { success: true };
   } catch (error: any) {
     console.error('Error updating assessment:', error);
-    return { error: error.message || 'Internal Server Error' };
+    return { error: 'Could not update the assessment.' };
   }
 }
 

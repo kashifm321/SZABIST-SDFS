@@ -63,6 +63,7 @@ export async function updateStudent(id: number, firstName: string, lastName: str
     })
 
     revalidatePath('/admin/students')
+    revalidatePath('/admin/classes')
     return { success: true }
   } catch (error) {
     console.error('Error updating student:', error)

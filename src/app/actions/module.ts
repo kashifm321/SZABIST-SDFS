@@ -45,7 +45,7 @@ export async function createModule(formData: FormData) {
     return { success: true };
   } catch (error: any) {
     console.error('Error creating class:', error);
-    return { error: `Failed to create class: ${error?.message || 'Unknown error'}` };
+    return { error: 'Failed to create class.' };
   }
 }
 
