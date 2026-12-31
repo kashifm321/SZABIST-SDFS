@@ -91,7 +91,7 @@ export default function LoginForm({ targetRole }: { targetRole: string }) {
             : 'bg-[#071a4a] hover:bg-[#050f2e]'
         }`}
       >
-        {isPending ? 'Signing in...' : 'Sign in'}
+        {isPending ? 'Logging in...' : 'Login'}
       </button>
     </form>
   );

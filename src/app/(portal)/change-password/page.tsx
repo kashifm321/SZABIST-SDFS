@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 export default function ChangePasswordPage() {
   return (
-    <>
+    <div className="portal">
         <div className="mb-6">
           <p className="portal-label">Account setup</p>
-          <h1>Update Password</h1>
+          <h2 className="text-xl font-bold text-gray-800">Update Password</h2>
           <p className="text-sm font-medium text-gray-600 mt-2">
             For security reasons, you must change your temporary password before accessing the system.
           </p>
@@ -25,6 +25,6 @@ export default function ChangePasswordPage() {
             Once updated, you will be redirected to the login portal.
           </p>
         </div>
-    </>
+    </div>
   );
 }

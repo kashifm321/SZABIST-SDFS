@@ -32,10 +32,10 @@ export default async function RegisterPage({ searchParams }: Props) {
   }
 
   return (
-    <>
+    <div className="portal">
         <div className="mb-6">
           <p className="portal-label">Account setup</p>
-          <h1>{displayRole} registration</h1>
+          <h2 className="text-xl font-bold text-gray-800">{displayRole} registration</h2>
           <p className="text-sm font-medium text-gray-600">
             {isBlocked ? 'Registration Locked' : 'Create your digital account'}
           </p>
@@ -66,6 +66,6 @@ export default async function RegisterPage({ searchParams }: Props) {
             Login as {displayRole} &rarr;
           </Link>
         </div>
-    </>
+    </div>
   );
 }

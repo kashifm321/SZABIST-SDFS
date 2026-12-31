@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import LoginForm from './components/LoginForm';
-import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -26,18 +25,22 @@ export default async function LoginPage({ searchParams }: Props) {
 
   return (
     <>
-      <Link href="/" className="inline-flex items-center gap-2 mb-8 text-sm font-medium text-slate-600 hover:text-blue-700">
-        <ArrowLeft size={16} /> Change role
-      </Link>
-      <p className="portal-label">{roleRaw === 'teacher' ? 'Faculty' : displayRole} portal</p>
-      <h1>Sign in</h1>
-      <p className="mt-3 mb-7 text-slate-600">Enter your email and password to continue.</p>
+      <div className="mb-4 text-center">
+        <h1 className="text-lg font-bold leading-tight text-gray-800">{displayRole} Login</h1>
+        <p className="text-[13px] font-medium text-gray-500">Authorized Access Only</p>
+      </div>
       <LoginForm targetRole={targetRoleEnum} />
       {targetRoleEnum === 'ADMIN' && (
-        <Link href="/register?role=admin" className="mt-6 block text-sm font-semibold text-blue-700 hover:underline">
-          Set up the first administrator account &rarr;
-        </Link>
+        <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 text-xs">
+          <span className="italic text-gray-500">New here?</span>
+          <Link href="/register?role=admin" className="font-bold text-[#071a4a] hover:underline">
+            Sign Up &rarr;
+          </Link>
+        </div>
       )}
+      <p className="mt-4 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500">
+        &copy; {new Date().getFullYear()} &mdash; SZABIST Digital
+      </p>
     </>
   );
 }
